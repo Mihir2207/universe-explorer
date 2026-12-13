@@ -1,0 +1,113 @@
+/** Drives the production build in Chrome: every route, then each interactive feature. Run `npm run build` first. */
+import { chromium } from 'playwright-core';
+import { preview } from 'vite';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+
+const server = await preview({ preview: { port: 4319, strictPort: true }, logLevel: 'error' });
+const base = 'http://localhost:4319';
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+const problems = [], passed = [];
+const check = (name, ok, extra = '') => { (ok ? passed : problems).push(`${name} ${ok ? '' : extra}`); };
+/** Waits for lazy pages and transitions, and still reports false if the thing never appears. */
+const seen = (loc) => loc.first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false);
+const watch = (page) => {
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(`console ${page.url()}: ${m.text().slice(0, 200)}`); });
+  page.on('pageerror', (e) => problems.push(`pageerror ${page.url()}: ${e.message}`));
+};
+const shots = process.argv.includes('--shots');
+if (shots) mkdirSync('.shots', { recursive: true });
+
+// Collect ids from the data source so new content is covered automatically.
+const ids = (files, re) => files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(re)].map((m) => m[1]));
+const titles = ids(readdirSync('src/data/projects').filter((f) => f !== 'index.ts').map((f) => `src/data/projects/${f}`), /^\s+id: '([^']+)', title/gm);
+const chars = ids(['src/data/characters.ts'], /^c\('([^']+)'/gm), codex = ids(['src/data/entities.ts'], /^\{ id: '([^']+)'/gm);
+const guides = ['start', 'glossary', 'credits', 'easter-eggs', 'battles', 'avengers', 'organizations', 'universes', 'faq'];
+const main = ['/', '/timeline', '/timeline?order=chrono', '/titles', '/characters', '/map', '/map?view=all', '/map?node=c:loki', '/infinity-saga', '/multiverse-saga', '/before-doomsday', '/watchlist', '/search?q=loki', ...guides.map((g) => `/guide/${g}`)];
+const routes = [...main, ...titles.map((i) => `/title/${i}`), ...chars.map((i) => `/character/${i}`), ...codex.map((i) => `/codex/${i}`)];
+
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+const page = await ctx.newPage(); watch(page);
+const links = new Set();
+for (const r of routes) {
+  await page.goto(base + r); await page.waitForSelector('h1');
+  if ((await page.title()).startsWith('Page not found') || (await page.title()).startsWith('Not found')) problems.push(`404 ${r}`);
+  for (const h of await page.$$eval('a[href^="/"]', (a) => a.map((x) => x.getAttribute('href').split('#')[0]))) links.add(h);
+}
+const known = new Set(routes.map((r) => r.split('?')[0]));
+check('every internal link leads to a known route', [...links].every((l) => known.has(l.split('?')[0])), [...links].filter((l) => !known.has(l.split('?')[0])).join(', '));
+await page.goto(`${base}/nope`); check('unknown address shows the 404 page', await seen(page.getByText('This branch was pruned')));
+
+// timeline
+await page.goto(`${base}/timeline`);
+const first = () => page.locator('article h3').first().innerText();
+check('release order starts with Iron Man', (await first()) === 'Iron Man');
+await page.getByRole('button', { name: 'Story order' }).click();
+check('story order starts with Eyes of Wakanda', await seen(page.locator('article').first().getByRole('heading', { name: 'Eyes of Wakanda' })));
+await page.getByLabel('Format', { exact: true }).locator('visible=true').last().selectOption('movie'); await page.getByLabel('Phase', { exact: true }).locator('visible=true').last().selectOption('1');
+const six = () => page.waitForFunction(() => document.querySelectorAll('article').length === 6, null, { timeout: 4000 }).then(() => true, () => false);
+check('filters combine', await six(), String(await page.locator('article').count()));
+await page.getByRole('button', { name: 'Read the story' }).first().click();
+check('entry expands', await seen(page.getByText('After the credits').first()));
+await page.reload(); await page.waitForSelector('article'); check('filters survive a reload', await six());
+await page.getByRole('button', { name: 'Clear filters' }).click();
+await page.getByLabel('Character', { exact: true }).locator('visible=true').last().selectOption('loki'); check('character filter works', (await page.locator('article').count()) > 4);
+
+// tracking
+await page.goto(`${base}/title/iron-man`);
+await page.getByRole('button', { name: 'Mark as watched' }).click(); await page.getByRole('button', { name: 'Add to watchlist' }).click();
+await page.goto(`${base}/watchlist`); await page.reload(); await page.waitForSelector('h1');
+check('progress persists', await seen(page.getByText('You have watched 1 of')));
+check('watchlist lists the saved title', await seen(page.getByRole('link', { name: 'Iron Man', exact: true })));
+await page.getByRole('button', { name: 'Reset progress' }).click(); await page.getByRole('button', { name: 'Remove it' }).click();
+check('reset clears progress', await seen(page.getByText('Your watchlist is empty')));
+
+// search
+await page.goto(base); await page.waitForSelector('h1'); await page.keyboard.press('/');
+await page.getByRole('combobox').fill('kingpin'); await page.keyboard.press('Enter');
+await page.waitForURL('**/character/wilson-fisk'); check('search opens a result from the keyboard', true);
+
+// map
+await page.goto(`${base}/map?view=all`); const nodes = page.locator('svg [role=button]'); await nodes.first().waitFor();
+const n0 = await nodes.count(); check('full map draws the whole library', n0 > 180, String(n0));
+await page.getByRole('button', { name: 'Characters', exact: true }).click(); check('map legend filters', (await nodes.count()) < n0);
+await page.goto(`${base}/map?node=c:loki`); await page.getByRole('region', { name: 'Connections of Loki Laufeyson' }).getByRole('button', { name: /^Thor: / }).first().click();
+check('picking a connection moves the map', /node=p/.test(page.url()), page.url());
+await page.goto(`${base}/map?node=c:loki`); await page.locator('svg [role=button][aria-label^="Sylvie"]').click();
+check('clicking a node opens it', /sylvie/.test(page.url()), page.url());
+await page.goto(`${base}/map`); await page.getByRole('button', { name: 'Loki and the multiverse' }).click(); check('threads switch', await seen(page.getByRole('heading', { name: 'Loki and the multiverse' })));
+
+// other controls
+await page.goto(`${base}/infinity-saga`); await page.getByRole('tab', { name: 'Soul' }).click(); check('stone explorer switches', await seen(page.getByRole('heading', { name: 'Soul Stone' })));
+await page.goto(`${base}/before-doomsday`); await page.getByRole('button', { name: 'Theory', exact: true }).click(); check('certainty filter works', await page.getByRole('heading', { name: 'Doom and Franklin' }).waitFor({ state: 'detached', timeout: 4000 }).then(() => true, () => false));
+await page.getByRole('button', { name: 'Save unwatched essentials' }).click(); await page.goto(`${base}/watchlist`); check('essentials can be saved at once', await seen(page.getByRole('button', { name: /Watchlist \(1\d\)/ })));
+
+// small screens: nothing may overflow sideways, and the drawer must work
+for (const [w, h] of [[360, 760], [390, 844], [820, 1180], [1280, 800]]) {
+  const p = await (await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 900 })).newPage(); watch(p);
+  for (const r of [...main, '/title/avengers-endgame', '/title/doctor-strange-in-the-multiverse-of-madness', '/character/loki', '/character/franklin-richards', '/codex/tva']) {
+    await p.goto(base + r); await p.waitForSelector('h1');
+    const over = await p.evaluate(() => [...document.querySelectorAll('main *, header *')].filter((e) => { const b = e.getBoundingClientRect(); if (b.width === 0 || b.right <= innerWidth + 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) if (getComputedStyle(x).overflowX !== 'visible') return false; return true; }).slice(0, 2).map((e) => `${e.tagName}.${String(e.className?.baseVal ?? e.className).slice(0, 60)}`));
+    if (over.length) problems.push(`overflow at ${w}px on ${r}: ${over}`);
+  }
+  if (w < 1280) { await p.goto(base); await p.getByRole('button', { name: 'Open menu' }).click(); await p.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Characters' }).click(); await p.waitForURL('**/characters'); check(`menu works at ${w}px`, true); }
+  await p.close();
+}
+
+if (shots) {
+  for (const [tag, w, h] of [['d', 1440, 900], ['m', 390, 844]]) {
+    const p = await (await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })).newPage();
+    for (const [name, r] of [['home', '/'], ['timeline', '/timeline'], ['titles', '/titles'], ['title', '/title/avengers-endgame'], ['characters', '/characters'], ['character', '/character/loki'], ['threads', '/map'], ['focus', '/map?node=c:wanda-maximoff'], ['all', '/map?view=all'], ['infinity', '/infinity-saga'], ['multiverse', '/multiverse-saga'], ['doomsday', '/before-doomsday'], ['watchlist', '/watchlist'], ['search', '/search?q=incursion']]) {
+      await p.goto(base + r); await p.waitForSelector('h1'); await p.waitForTimeout(1400); await p.screenshot({ path: `.shots/${tag}-${name}-top.png` });
+      const H = await p.evaluate(() => document.body.scrollHeight);
+      for (let y = 0; y < H; y += 500) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(60); }
+      await p.waitForTimeout(900);
+      await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200); await p.screenshot({ path: `.shots/${tag}-${name}-full.png`, fullPage: true });
+    }
+    await p.close();
+  }
+}
+
+await browser.close(); await new Promise((r) => server.httpServer.close(r));
+console.log(`${routes.length} routes and ${links.size} distinct links visited, ${passed.length} checks passed`);
+if (problems.length) { console.error([...new Set(problems)].slice(0, 40).join('\n')); process.exit(1); }
+process.exit(0);

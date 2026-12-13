@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#08090D" />
+    <meta name="description" content="An unofficial, interactive guide to the Marvel Cinematic Universe: timelines, characters, connections and what to know before Avengers: Doomsday." />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>MCU Universe Explorer</title>
+    <style>
+      body { background: #08090d; }
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; }
+      #boot path { fill: none; stroke: #e62429; stroke-width: 1.5; stroke-dasharray: 260; animation: boot 1.4s ease-in-out infinite alternate; }
+      #boot path:nth-child(2n) { stroke: #c9a24b; animation-delay: .15s; }
+      @keyframes boot { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+      @media (prefers-reduced-motion: reduce) { #boot path { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot" role="status" aria-label="Loading">
+      <svg width="240" height="80" viewBox="0 0 240 80" aria-hidden="true"><path d="M0 8C90 8 110 40 160 40H240"/><path d="M0 24C90 24 110 40 160 40H240"/><path d="M0 56C90 56 110 40 160 40H240"/><path d="M0 72C90 72 110 40 160 40H240"/></svg>
+    </div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
