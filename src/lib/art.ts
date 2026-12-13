@@ -13,6 +13,15 @@ async function getJson<T>(url: string): Promise<T | null> {
     return (await r.json()) as T;
   } catch { return null; }
 }
+const LIMIT = 6;
+let running = 0;
+const waiting: (() => void)[] = [];
+/** Runs a few lookups at a time. A fast scroll through a long page would otherwise send a burst that delays the next page. */
+export async function limited<T>(job: () => Promise<T>): Promise<T> {
+  if (running >= LIMIT) await new Promise<void>((go) => waiting.push(go)); // the finished job hands over its place
+  else running++;
+  try { return await job(); } finally { const next = waiting.shift(); if (next) next(); else running--; }
+}
 /** Asked once per visit, so a site without a key makes one request, not hundreds. */
 export const artConfigured = () => (status ??= import.meta.env.VITE_STATIC_HOST ? Promise.resolve(false) : getJson<ArtResult>('/api/tmdb?status=1').then((r) => !!r?.configured));
 
@@ -26,7 +35,7 @@ export function useArt(query: ArtQuery | null): Art | null {
     let live = true;
     void artConfigured().then((ok) => {
       if (!ok) return null;
-      if (!cache.has(key)) cache.set(key, getJson<Art>(`/api/tmdb?${key}`));
+      if (!cache.has(key)) cache.set(key, limited(() => getJson<Art>(`/api/tmdb?${key}`)));
       return cache.get(key)!;
     }).then((value) => { if (live) setArt({ key, value }); });
     return () => { live = false; };
