@@ -38,7 +38,7 @@ The browser calls `/api/tmdb`, and `server/tmdb.ts` calls TMDB. It allows only t
 
 ## Deploy
 
-**Vercel:** import the repository. `vercel.json` sets the build, SPA routing and caching, and `api/tmdb.ts` becomes an edge function. Add `TMDB_API_TOKEN` under Settings, Environment Variables, then redeploy.
+**Vercel:** import the repository. `vercel.json` sets the build, SPA routing and caching, and `api/tmdb.ts` becomes a Node function. Add `TMDB_API_TOKEN` under Settings, Environment Variables, then redeploy.
 
 **Netlify:** import the repository. `netlify.toml` covers the same, with `netlify/functions/tmdb.ts`. Add the variable under Site configuration, Environment variables.
 
