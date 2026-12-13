@@ -14,7 +14,7 @@ async function getJson<T>(url: string): Promise<T | null> {
   } catch { return null; }
 }
 /** Asked once per visit, so a site without a key makes one request, not hundreds. */
-export const artConfigured = () => (status ??= getJson<ArtResult>('/api/tmdb?status=1').then((r) => !!r?.configured));
+export const artConfigured = () => (status ??= import.meta.env.VITE_STATIC_HOST ? Promise.resolve(false) : getJson<ArtResult>('/api/tmdb?status=1').then((r) => !!r?.configured));
 
 export interface ArtQuery { kind: 'movie' | 'tv' | 'person'; q: string; year?: number }
 

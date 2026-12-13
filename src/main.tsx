@@ -8,5 +8,5 @@ import './styles/index.css';
 import { App } from './App';
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><MotionConfig reducedMotion="user"><BrowserRouter><App /></BrowserRouter></MotionConfig></StrictMode>,
+  <StrictMode><MotionConfig reducedMotion="user"><BrowserRouter basename={import.meta.env.BASE_URL}><App /></BrowserRouter></MotionConfig></StrictMode>,
 );

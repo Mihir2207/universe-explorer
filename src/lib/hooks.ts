@@ -9,8 +9,9 @@ export function useTitle(title: string) {
 export function useFilters<K extends string>(defaults: Record<K, string>) {
   const [params, setParams] = useSearchParams();
   const values = Object.fromEntries(Object.entries<string>(defaults).map(([k, d]) => [k, params.get(k) ?? d])) as Record<K, string>;
-  const set = useCallback((patch: Partial<Record<K, string>>) => setParams((prev) => {
-    const next = new URLSearchParams(prev);
+  const set = useCallback((patch: Partial<Record<K, string>>) => setParams(() => {
+    // Read the address itself: the router's copy is from the last render, so quick changes would undo each other.
+    const next = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(patch) as [K, string][]) if (v === defaults[k]) next.delete(k); else next.set(k, v);
     return next;
   }, { replace: true, preventScrollReset: true }), [setParams]); // eslint-disable-line

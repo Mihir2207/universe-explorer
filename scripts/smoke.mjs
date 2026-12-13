@@ -50,7 +50,9 @@ await page.getByRole('button', { name: 'Read the story' }).first().click();
 check('entry expands', await seen(page.getByText('After the credits').first()));
 await page.reload(); await page.waitForSelector('article'); check('filters survive a reload', await six());
 await page.getByRole('button', { name: 'Clear filters' }).click();
-await page.getByLabel('Character', { exact: true }).locator('visible=true').last().selectOption('loki'); check('character filter works', (await page.locator('article').count()) > 4);
+await page.getByLabel('Character', { exact: true }).locator('visible=true').last().selectOption('loki'); await page.waitForTimeout(600);
+check('a quick change after clearing keeps only the new filter', new URL(page.url()).search === '?who=loki', page.url());
+check('character filter works', (await page.locator('article').count()) > 4);
 
 // tracking
 await page.goto(`${base}/title/iron-man`);

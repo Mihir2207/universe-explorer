@@ -42,6 +42,8 @@ The browser calls `/api/tmdb`, and `server/tmdb.ts` calls TMDB. It allows only t
 
 **Netlify:** import the repository. `netlify.toml` covers the same, with `netlify/functions/tmdb.ts`. Add the variable under Site configuration, Environment variables.
 
+**GitHub Pages:** `.github/workflows/pages.yml` tests, builds and publishes every push to `main`. Pages cannot run the image function, so this version always uses the abstract artwork.
+
 ## Structure
 
 ```

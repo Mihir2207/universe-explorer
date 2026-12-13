@@ -23,6 +23,8 @@ export default defineConfig(({ mode }) => {
   // No VITE_ prefix on purpose: Vite would inline such a variable into the public bundle.
   const env = loadEnv(mode, process.cwd(), 'TMDB_');
   return {
+    // GitHub Pages serves the site from /<repository>/
+    base: process.env.BASE_PATH || '/',
     plugins: [react(), tailwindcss(), tmdbApi(env.TMDB_API_TOKEN || process.env.TMDB_API_TOKEN)],
     build: {
       target: 'es2022',
