@@ -83,6 +83,11 @@ await page.goto(`${base}/infinity-saga`); await page.getByRole('tab', { name: 'S
 await page.goto(`${base}/before-doomsday`); await page.getByRole('button', { name: 'Theory', exact: true }).click(); check('certainty filter works', await page.getByRole('heading', { name: 'Doom and Franklin' }).waitFor({ state: 'detached', timeout: 4000 }).then(() => true, () => false));
 await page.getByRole('button', { name: 'Save unwatched essentials' }).click(); await page.goto(`${base}/watchlist`); check('essentials can be saved at once', await seen(page.getByRole('button', { name: /Watchlist \(1\d\)/ })));
 
+const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? 'none');
+await page.goto(`${base}/before-doomsday`); await page.waitForSelector('h1'); const on = await theme();
+await page.getByRole('link', { name: 'Timeline', exact: true }).first().click(); await page.getByRole('heading', { level: 1, name: 'Timeline' }).waitFor(); await page.waitForTimeout(500);
+check('green theme applies only to Before Doomsday', on === 'doom' && (await theme()) === 'none', `${on}, then ${await theme()}`);
+
 // small screens: nothing may overflow sideways, and the drawer must work
 for (const [w, h] of [[360, 760], [390, 844], [820, 1180], [1280, 800]]) {
   const p = await (await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 900 })).newPage(); watch(p);

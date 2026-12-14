@@ -1,8 +1,16 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 export function useTitle(title: string) {
   useEffect(() => { document.title = `${title} | MCU Universe Explorer`; }, [title]);
+}
+
+/** Recolors the whole page, header and footer included, until the component unmounts. Colors are in index.css. */
+export function useTheme(theme: 'doom') {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    return () => { delete document.documentElement.dataset.theme; };
+  }, [theme]);
 }
 
 /** Filters live in the URL, so a filtered view can be shared and survives the back button. */

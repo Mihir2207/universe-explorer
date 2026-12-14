@@ -25,7 +25,7 @@ export function Loading() {
 
 const Brand = () => (
   <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-xl font-extrabold">
-    <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden fill="none" strokeWidth="2" strokeLinecap="round"><path d="M1 2C13 2 14 12 25 12M1 22C13 22 14 12 25 12" stroke="#e62429" /><path d="M1 8.5C11 8.5 14 12 25 12M1 15.5C11 15.5 14 12 25 12" stroke="#c9a24b" /><circle cx="28" cy="12" r="3.5" fill="#fff" /></svg>
+    <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden fill="none" strokeWidth="2" strokeLinecap="round"><path d="M1 2C13 2 14 12 25 12M1 22C13 22 14 12 25 12" stroke="#e62429" className="in-data-[theme=doom]:stroke-[#3fcf7f]" /><path d="M1 8.5C11 8.5 14 12 25 12M1 15.5C11 15.5 14 12 25 12" stroke="#c9a24b" className="in-data-[theme=doom]:stroke-[#b9cdc0]" /><circle cx="28" cy="12" r="3.5" fill="#fff" /></svg>
     Universe Explorer
   </Link>
 );

@@ -11,7 +11,7 @@ import { ordered, projectById } from '../data/projects';
 import { characterById } from '../data/characters';
 import type { Tier } from '../data/types';
 import { progress, useProgress } from '../lib/progress';
-import { useTitle } from '../lib/hooks';
+import { useTheme, useTitle } from '../lib/hooks';
 
 const tiers: [Tier, string, string][] = [['essential', 'Essential', 'The film is known to build directly on these.'], ['recommended', 'Highly recommended', 'You will recognize more people, and care more about them.'], ['optional', 'Optional', 'Background for those who have time.']];
 const tierList = (t: Tier) => ordered.release.filter((p) => p.doomsday?.tier === t);
@@ -21,17 +21,19 @@ const teams: [string, string][] = [['all', 'Everyone'], ['Avengers', 'Avengers']
 
 export default function Doomsday() {
   useTitle('Before Doomsday');
+  useTheme('doom');
   const { watched } = useProgress(), [claim, setClaim] = useState<Claim | 'all'>('all'), [team, setTeam] = useState('all');
   const ess = tierList('essential'), left = ess.filter((p) => !watched.includes(p.id));
   const teamOf = (id: string) => { const c = characterById.get(id)!; return c.universe === 'Earth-828' || c.universe === 'Earth-10005' ? c.universe : teams.some(([t]) => t === c.group) ? c.group : 'other'; };
   const cast = Object.keys(projectById.get('avengers-doomsday')!.cast).filter((id) => characterById.has(id) && (team === 'all' || teamOf(id) === team));
   return (
     <>
+      <div aria-hidden className="doom-fog pointer-events-none fixed inset-0 z-10 mix-blend-screen" />
       <section className="relative flex min-h-[92svh] items-end overflow-hidden">
-        <StrandField focus={{ x: 0.5, y: 0.3 }} density={1.25} />
+        <StrandField focus={{ x: 0.5, y: 0.3 }} density={1.25} palette="doom" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
         <div className="wrap relative pb-14 pt-32">
-          <h1 className="text-[clamp(3.8rem,15vw,13rem)] font-[900] uppercase">Before Doomsday</h1>
+          <h1 className="text-[clamp(3.8rem,15vw,13rem)] doom-title font-[900] uppercase">Before Doomsday</h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-8"><p className="max-w-xl text-xl text-fg/85">Everything worth knowing before Avengers: Doomsday, with official facts kept apart from guesses.</p><Countdown /></div>
         </div>
       </section>
