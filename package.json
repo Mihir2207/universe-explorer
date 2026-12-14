@@ -17,6 +17,7 @@
   "dependencies": {
     "@fontsource-variable/big-shoulders": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@vercel/analytics": "^2.0.1",
     "d3-force": "^3.0.1",
     "lucide-react": "^1.91.0",
     "motion": "^15.0.2",
