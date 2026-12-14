@@ -17,6 +17,7 @@ const Watchlist = lazy(() => import('./pages/Watchlist'));
 const Codex = lazy(() => import('./pages/Codex'));
 const Guide = lazy(() => import('./pages/Guide'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
+const Quiz = lazy(() => import('./pages/Quiz'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export function App() {
@@ -39,6 +40,7 @@ export function App() {
           <Route path="guide" element={<Navigate to="/guide/start" replace />} />
           <Route path="guide/:section" element={<Guide />} />
           <Route path="search" element={<SearchPage />} />
+          <Route path="quiz" element={<Quiz />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

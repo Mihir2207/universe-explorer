@@ -100,6 +100,8 @@ export default function Home() {
         </div>
       </Section>
 
+      <Section title="How much do you remember?" intro="Ten questions, different every time, with a score card to share." action={<Link to="/quiz" className={buttonClass.gold}>Take the MCU quiz</Link>}>{null}</Section>
+
       <section className="wrap py-12 sm:py-16">
         <div className="grid items-center gap-8 rounded-xl border border-line bg-panel p-7 sm:p-10 lg:grid-cols-[1.2fr_1fr]">
           <div>

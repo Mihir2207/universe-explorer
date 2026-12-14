@@ -11,6 +11,8 @@ const check = (name, ok, extra = '') => { (ok ? passed : problems).push(`${name}
 /** Waits for lazy pages and transitions, and still reports false if the thing never appears. */
 const seen = (loc) => loc.first().waitFor({ state: 'visible', timeout: 4000 }).then(() => true, () => false);
 const watch = (page) => {
+  // Vercel serves this script only on its own hosting
+  void page.route('**/_vercel/insights/**', (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) problems.push(`console ${page.url()}: ${m.text().slice(0, 200)}`); });
   page.on('pageerror', (e) => problems.push(`pageerror ${page.url()}: ${e.message}`));
 };
@@ -22,7 +24,7 @@ const ids = (files, re) => files.flatMap((f) => [...readFileSync(f, 'utf8').matc
 const titles = ids(readdirSync('src/data/projects').filter((f) => f !== 'index.ts').map((f) => `src/data/projects/${f}`), /^\s+id: '([^']+)', title/gm);
 const chars = ids(['src/data/characters.ts'], /^c\('([^']+)'/gm), codex = ids(['src/data/entities.ts'], /^\{ id: '([^']+)'/gm);
 const guides = ['start', 'glossary', 'credits', 'easter-eggs', 'battles', 'avengers', 'organizations', 'universes', 'faq'];
-const main = ['/', '/timeline', '/timeline?order=chrono', '/titles', '/characters', '/map', '/map?view=all', '/map?node=c:loki', '/infinity-saga', '/multiverse-saga', '/before-doomsday', '/watchlist', '/search?q=loki', ...guides.map((g) => `/guide/${g}`)];
+const main = ['/', '/timeline', '/timeline?order=chrono', '/titles', '/characters', '/map', '/map?view=all', '/map?node=c:loki', '/infinity-saga', '/multiverse-saga', '/before-doomsday', '/watchlist', '/quiz', '/search?q=loki', ...guides.map((g) => `/guide/${g}`)];
 const routes = [...main, ...titles.map((i) => `/title/${i}`), ...chars.map((i) => `/character/${i}`), ...codex.map((i) => `/codex/${i}`)];
 
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -83,6 +85,25 @@ await page.goto(`${base}/infinity-saga`); await page.getByRole('tab', { name: 'S
 await page.goto(`${base}/before-doomsday`); await page.getByRole('button', { name: 'Theory', exact: true }).click(); check('certainty filter works', await page.getByRole('heading', { name: 'Doom and Franklin' }).waitFor({ state: 'detached', timeout: 4000 }).then(() => true, () => false));
 await page.getByRole('button', { name: 'Save unwatched essentials' }).click(); await page.goto(`${base}/watchlist`); check('essentials can be saved at once', await seen(page.getByRole('button', { name: /Watchlist \(1\d\)/ })));
 
+// poster maker
+await page.goto(`${base}/before-doomsday`); const poster = page.getByRole('img', { name: /^Poster reading/ }); await poster.waitFor();
+const before = await poster.getAttribute('src');
+const changed = async (old) => { try { await page.waitForFunction((o) => { const s = document.querySelector('img[alt^="Poster reading"]')?.src; return s && s !== o; }, old, { timeout: 5000 }); return true; } catch { return false; } };
+for (const d of ['Collision', 'Incursion']) { const old = await poster.getAttribute('src'); await page.getByRole('button', { name: d, exact: true }).click(); check(`poster design ${d}`, await changed(old)); }
+await page.getByRole('button', { name: '4 stars' }).click(); await page.getByLabel('Your name (optional)').fill('Sam'); await page.waitForTimeout(700);
+check('poster is 9:16', await poster.evaluate((i) => i.naturalWidth === 1080 && i.naturalHeight === 1920) && (await poster.getAttribute('src')) !== before);
+const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save', exact: true }).click()]);
+check('poster saves as a file', saved.suggestedFilename() === 'avengers-doomsday-poster.jpg');
+
+// quiz
+await page.goto(`${base}/quiz`); let points = 0;
+for (let i = 0; i < 10; i++) { await page.getByText(`Question ${i + 1} of 10`).waitFor(); await page.getByRole('group', { name: 'Answers' }).getByRole('button').first().click(); if (await page.getByText('Correct', { exact: true }).count()) points++; await page.getByRole('button', { name: /Next question|See your score/ }).click(); }
+check('quiz counts the score', await seen(page.getByRole('heading', { name: `You got ${points} out of 10` })), `expected ${points}`);
+check('quiz makes a score card', await seen(page.getByRole('img', { name: /^Score card/ })));
+
+// link previews
+for (const [r, want] of [['/', 'og/home.jpg'], ['/before-doomsday', 'og/before-doomsday.jpg'], ['/quiz', 'og/quiz.jpg']]) { const html = await (await fetch(base + r)).text(); check(`link preview for ${r}`, html.includes(want) && (await fetch(`${base}/${want}`)).headers.get('content-type') === 'image/jpeg'); }
+
 const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? 'none');
 await page.goto(`${base}/before-doomsday`); await page.waitForSelector('h1'); const on = await theme();
 await page.getByRole('link', { name: 'Timeline', exact: true }).first().click(); await page.getByRole('heading', { level: 1, name: 'Timeline' }).waitFor(); await page.waitForTimeout(500);
@@ -103,7 +124,7 @@ for (const [w, h] of [[360, 760], [390, 844], [820, 1180], [1280, 800]]) {
 if (shots) {
   for (const [tag, w, h] of [['d', 1440, 900], ['m', 390, 844]]) {
     const p = await (await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 })).newPage();
-    for (const [name, r] of [['home', '/'], ['timeline', '/timeline'], ['titles', '/titles'], ['title', '/title/avengers-endgame'], ['characters', '/characters'], ['character', '/character/loki'], ['threads', '/map'], ['focus', '/map?node=c:wanda-maximoff'], ['all', '/map?view=all'], ['infinity', '/infinity-saga'], ['multiverse', '/multiverse-saga'], ['doomsday', '/before-doomsday'], ['watchlist', '/watchlist'], ['search', '/search?q=incursion']]) {
+    for (const [name, r] of [['home', '/'], ['timeline', '/timeline'], ['titles', '/titles'], ['title', '/title/avengers-endgame'], ['characters', '/characters'], ['character', '/character/loki'], ['threads', '/map'], ['focus', '/map?node=c:wanda-maximoff'], ['all', '/map?view=all'], ['infinity', '/infinity-saga'], ['multiverse', '/multiverse-saga'], ['doomsday', '/before-doomsday'], ['watchlist', '/watchlist'], ['search', '/search?q=incursion'], ['quiz', '/quiz']]) {
       await p.goto(base + r); await p.waitForSelector('h1'); await p.waitForTimeout(1400); await p.screenshot({ path: `.shots/${tag}-${name}-top.png` });
       const H = await p.evaluate(() => document.body.scrollHeight);
       for (let y = 0; y < H; y += 500) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(60); }

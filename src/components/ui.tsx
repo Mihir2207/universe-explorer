@@ -45,7 +45,7 @@ export function Section({ title, intro, children, id, action }: { title: string;
 
 const btn = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 font-semibold transition duration-200 active:scale-[0.98]';
 export const buttonClass = {
-  primary: `${btn} bg-red text-white shadow-[0_0_34px_-8px_var(--color-red)] hover:bg-[#f23338] hover:shadow-[0_0_48px_-6px_var(--color-red)]`,
+  primary: `${btn} bg-red text-white shadow-[0_0_34px_-8px_var(--color-red)] hover:bg-[color-mix(in_srgb,var(--color-red),white_10%)] disabled:opacity-50 hover:shadow-[0_0_48px_-6px_var(--color-red)]`,
   gold: `${btn} border border-gold/60 bg-gold/10 text-gold-light hover:border-gold-light hover:bg-gold/20`,
   ghost: `${btn} border border-line bg-panel/70 text-fg hover:border-mute`,
 };

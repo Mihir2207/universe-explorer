@@ -61,6 +61,10 @@ scripts/smoke.mjs   Browser test
 
 **After Doomsday opens:** fill in `avengers-doomsday` in `phase6.ts` and remove `upcoming`. Update `doomsday.ts`, including `asOf`, then the affected character `status` fields.
 
+**Link previews:** the text is in `src/lib/previews.ts`, along with `SITE`, the public address. Change `SITE` if you move to another domain. `node scripts/og.mjs` redraws the pictures.
+
+**Posters and score cards:** drawn in the browser by `src/lib/poster.ts`. Nothing a visitor types leaves their device.
+
 **Add accounts:** implement `ProgressAdapter` (load, save, subscribe) against your backend and pass it to `createProgressStore`. Async sources already work, and no component changes.
 
 ## Accuracy

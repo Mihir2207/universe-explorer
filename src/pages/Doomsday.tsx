@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookmarkPlus } from 'lucide-react';
+import { BookmarkPlus, ImagePlus } from 'lucide-react';
 import { StrandField } from '../components/StrandField';
 import { Countdown } from '../components/Countdown';
 import { CollideMap } from '../components/Diagrams';
+import { PosterMaker } from '../components/PosterMaker';
+import { ShareLink } from '../components/Share';
 import { Poster } from '../components/Art';
 import { CharacterCard, Chip, Meter, RefRow, Reveal, Section, TrackButtons, buttonClass, characterGrid, fmtDate } from '../components/ui';
 import { asOf, claimInfo, facts, remember, sources, threads, type Claim } from '../data/doomsday';
@@ -35,6 +37,7 @@ export default function Doomsday() {
         <div className="wrap relative pb-14 pt-32">
           <h1 className="text-[clamp(3.8rem,15vw,13rem)] doom-title font-[900] uppercase">Before Doomsday</h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-8"><p className="max-w-xl text-xl text-fg/85">Everything worth knowing before Avengers: Doomsday, with official facts kept apart from guesses.</p><Countdown /></div>
+          <div className="mt-8 flex flex-wrap gap-3"><a href="#poster" className={buttonClass.primary}><ImagePlus size={18} />Make your poster</a><ShareLink path="before-doomsday" title="Before Doomsday" text="What to know and what to watch before Avengers: Doomsday">Share this page</ShareLink></div>
         </div>
       </section>
 
@@ -45,7 +48,7 @@ export default function Doomsday() {
         </div>
       </Section>
 
-      <Section title="What you need to remember" intro="Ten things, in case it has been a while.">
+      <Section title="What you need to remember" intro="Ten things, in case it has been a while." action={<Link to="/quiz" className={buttonClass.ghost}>Test yourself</Link>}>
         <ol className="grid gap-x-12 gap-y-9 md:grid-cols-2">{remember.map((r, i) => <li key={r.title}><Reveal className="grid grid-cols-[3rem_1fr] gap-3"><span aria-hidden className="font-display text-5xl font-extrabold leading-none text-red-text">{i + 1}</span><div><h3 className="text-2xl">{r.title}</h3><p className="mt-1.5 text-fg/85">{r.text}</p><RefRow ids={r.see} /></div></Reveal></li>)}</ol>
       </Section>
 
@@ -69,6 +72,10 @@ export default function Doomsday() {
       <Section title="Who is in it" intro="Announced cast, plus a few names credited by reliable reporting, which the film’s own page marks as reported. Other surprises are possible, and we do not guess at them." action={<Link to="/title/avengers-doomsday" className={buttonClass.ghost}>The film’s page</Link>}>
         <div className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 scrollbar-none">{teams.map(([v, l]) => <Chip key={v} active={team === v} onClick={() => setTeam(v)}>{l}</Chip>)}</div>
         <div className={characterGrid}>{cast.map((id) => <CharacterCard key={id} character={characterById.get(id)!} />)}</div>
+      </Section>
+
+      <Section id="poster" title="Make your Doomsday poster" intro="A picture for your story, sized 9:16, to tell everyone you have seen it.">
+        <PosterMaker />
       </Section>
 
       <Section title="Sources"><ul className="space-y-2">{sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer" className="inline-block py-1 underline decoration-red underline-offset-4">{s.label}</a></li>)}</ul></Section>
