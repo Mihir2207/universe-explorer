@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { StrandField } from '../components/StrandField';
+import { StoneOrbit } from '../components/StoneOrbit';
 import { ProjectCard, Reveal, Section, buttonClass } from '../components/ui';
 import { Countdown } from '../components/Countdown';
 import { projectById, projects } from '../data/projects';
@@ -26,7 +27,7 @@ export default function Home() {
   return (
     <>
       <section ref={hero} className="relative flex min-h-svh items-end overflow-hidden">
-        <motion.div style={{ y }} className="absolute inset-0"><StrandField focus={{ x: 0.7, y: 0.36 }} /></motion.div>
+        <motion.div style={{ y }} className="absolute inset-0"><StoneOrbit focus={{ x: 0.7, y: 0.38 }} /></motion.div>
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/45 to-transparent" />
         <motion.div style={{ opacity: fade }} className="wrap relative pb-14 pt-32 sm:pb-20">
           <h1 className="text-[clamp(3.4rem,12.5vw,10.5rem)] font-[900] uppercase">
