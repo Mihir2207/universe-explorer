@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookmarkPlus, ImagePlus } from 'lucide-react';
-import { StrandField } from '../components/StrandField';
+import { IncursionField } from '../components/IncursionField';
 import { Countdown } from '../components/Countdown';
 import { CollideMap } from '../components/Diagrams';
 import { PosterMaker } from '../components/PosterMaker';
@@ -32,7 +32,7 @@ export default function Doomsday() {
     <>
       <div aria-hidden className="doom-fog pointer-events-none fixed inset-0 z-10 mix-blend-screen" />
       <section className="relative flex min-h-[92svh] items-end overflow-hidden">
-        <StrandField focus={{ x: 0.5, y: 0.3 }} density={1.25} palette="doom" />
+        <IncursionField focus={{ x: 0.62, y: 0.36 }} />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
         <div className="wrap relative pb-14 pt-32">
           <h1 className="text-[clamp(3.8rem,15vw,13rem)] doom-title font-[900] uppercase">Before Doomsday</h1>
