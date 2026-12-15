@@ -6,7 +6,7 @@ const ids = (file, re) => [...readFileSync(file, 'utf8').matchAll(re)].map((m) =
 const dir = 'src/data/projects';
 const routes = [
   ...['timeline', 'titles', 'characters', 'map', 'infinity-saga', 'multiverse-saga', 'before-doomsday', 'watchlist', 'search', 'guide', 'quiz'],
-  ...['start', 'glossary', 'credits', 'easter-eggs', 'battles', 'avengers', 'organizations', 'universes', 'faq'].map((g) => `guide/${g}`),
+  ...['start', 'glossary', 'credits', 'easter-eggs', 'battles', 'avengers', 'organizations', 'universes', 'next', 'faq'].map((g) => `guide/${g}`),
   ...readdirSync(dir).filter((f) => f !== 'index.ts').flatMap((f) => ids(`${dir}/${f}`, /^\s+id: '([^']+)', title/gm)).map((i) => `title/${i}`),
   ...ids('src/data/characters.ts', /^c\('([^']+)'/gm).map((i) => `character/${i}`),
   ...ids('src/data/entities.ts', /^\{ id: '([^']+)'/gm).map((i) => `codex/${i}`),

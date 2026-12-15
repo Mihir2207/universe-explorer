@@ -10,6 +10,7 @@ import { Portrait, Poster } from '../components/Art';
 import { Empty, PageHead, RefLink, RefRow, buttonClass } from '../components/ui';
 import type { Entity } from '../data/types';
 import NotFound from './NotFound';
+import { WhatsNext } from './WhatsNext';
 
 function Start() {
   const [done, setDone] = useState<string | null>(null);
@@ -53,6 +54,7 @@ const sections: Record<string, [label: string, title: string, intro: string, bod
   avengers: ['Avengers teams', 'Every Avengers team', 'How the team began, broke up and became two.', () => <Teams />],
   organizations: ['Organizations', 'Organizations', 'Agencies, armies and secret societies.', () => <Entities items={orgs} />],
   universes: ['Universes', 'Alternate universes', 'The worlds that matter, and what makes each different.', () => <Entities items={universes} />],
+  next: ['After Secret Wars', 'After Secret Wars', 'What Marvel has announced for the next saga.', () => <WhatsNext />],
   faq: ['Questions', 'Frequent questions', 'Short answers to what people ask most.', () => <Faq />],
 };
 export default function Guide() {

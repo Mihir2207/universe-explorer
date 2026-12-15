@@ -25,7 +25,7 @@ export default function Titles() {
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 scrollbar-none">{types.map(([v, l]) => <Chip key={v} active={f.type === v} onClick={() => set({ type: v })}>{l}</Chip>)}</div>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
           <label className="flex flex-col gap-1.5 text-sm text-mute">Filter by name<input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} className="min-h-11 min-w-0 rounded-md border border-line bg-panel px-3 text-fg" /></label>
-          <Select label="Phase" value={f.phase} onChange={(phase) => set({ phase })} options={[['all', 'All phases'], ...[1, 2, 3, 4, 5, 6].map((n): [string, string] => [String(n), `Phase ${n}`]), ['null', 'Outside the phases']]} />
+          <Select label="Phase" value={f.phase} onChange={(phase) => set({ phase })} options={[['all', 'All phases'], ...[1, 2, 3, 4, 5, 6, 7].map((n): [string, string] => [String(n), `Phase ${n}`]), ['null', 'Outside the phases']]} />
           <Select label="Your progress" value={f.seen} onChange={(seen) => set({ seen })} options={[['all', 'All'], ['no', 'Not watched'], ['yes', 'Watched']]} />
           <Select label="Sort" value={f.sort} onChange={(sort) => set({ sort })} options={[['new', 'Newest first'], ['old', 'Oldest first'], ['az', 'A to Z']]} />
         </div>

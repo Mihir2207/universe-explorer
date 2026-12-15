@@ -10,7 +10,7 @@ export const nav: [to: string, label: string][] = [
 ];
 const more: [string, string][] = [
   ['/quiz', 'MCU quiz'], ['/guide/start', 'Where to start'], ['/guide/glossary', 'Glossary'], ['/guide/credits', 'Post-credit scenes'], ['/guide/easter-eggs', 'Easter eggs'], ['/guide/battles', 'Battles'],
-  ['/guide/avengers', 'Avengers teams'], ['/guide/organizations', 'Organizations'], ['/guide/universes', 'Universes'], ['/guide/faq', 'Questions'],
+  ['/guide/avengers', 'Avengers teams'], ['/guide/organizations', 'Organizations'], ['/guide/universes', 'Universes'], ['/guide/next', 'After Secret Wars'], ['/guide/faq', 'Questions'],
 ];
 
 export function Loading() {

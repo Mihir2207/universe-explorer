@@ -23,7 +23,7 @@ if (shots) mkdirSync('.shots', { recursive: true });
 const ids = (files, re) => files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(re)].map((m) => m[1]));
 const titles = ids(readdirSync('src/data/projects').filter((f) => f !== 'index.ts').map((f) => `src/data/projects/${f}`), /^\s+id: '([^']+)', title/gm);
 const chars = ids(['src/data/characters.ts'], /^c\('([^']+)'/gm), codex = ids(['src/data/entities.ts'], /^\{ id: '([^']+)'/gm);
-const guides = ['start', 'glossary', 'credits', 'easter-eggs', 'battles', 'avengers', 'organizations', 'universes', 'faq'];
+const guides = ['start', 'glossary', 'credits', 'easter-eggs', 'battles', 'avengers', 'organizations', 'universes', 'next', 'faq'];
 const main = ['/', '/timeline', '/timeline?order=chrono', '/titles', '/characters', '/map', '/map?view=all', '/map?node=c:loki', '/infinity-saga', '/multiverse-saga', '/before-doomsday', '/watchlist', '/quiz', '/search?q=loki', ...guides.map((g) => `/guide/${g}`)];
 const routes = [...main, ...titles.map((i) => `/title/${i}`), ...chars.map((i) => `/character/${i}`), ...codex.map((i) => `/codex/${i}`)];
 

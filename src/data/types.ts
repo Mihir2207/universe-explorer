@@ -1,5 +1,5 @@
 export type ProjectType = 'movie' | 'series' | 'special';
-export type Saga = 'infinity' | 'multiverse' | 'legacy';
+export type Saga = 'infinity' | 'multiverse' | 'mutant' | 'legacy';
 /** core: Marvel Studios continuity. alt: canon, but set in another universe. disputed: placement or canonicity is debated. */
 export type Canon = 'core' | 'alt' | 'disputed';
 export type Tier = 'essential' | 'recommended' | 'optional';

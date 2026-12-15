@@ -47,7 +47,7 @@ export default function MultiverseSaga() {
         <PhaseStrip phase={5} title="A change of direction" text="Kang is introduced and set aside. Loki saves the multiverse, the X-Men’s universe opens, and two new teams of Avengers begin." />
         <PhaseStrip phase={6} title="Convergence" text="The Fantastic Four arrive, and Doom begins to appear at the edges of other people’s stories." />
       </Section>
-      <div className="wrap"><Link to="/before-doomsday" className={buttonClass.primary}>Continue to Before Doomsday</Link></div>
+      <div className="wrap flex flex-wrap gap-3"><Link to="/before-doomsday" className={buttonClass.primary}>Continue to Before Doomsday</Link><Link to="/guide/next" className={buttonClass.ghost}>What comes after Secret Wars</Link></div>
     </>
   );
 }

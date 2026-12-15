@@ -10,7 +10,7 @@ import { useFilters, useTitle } from '../lib/hooks';
 import { Poster } from '../components/Art';
 import { CanonTag, Chip, Empty, PageHead, RefLink, Select, TrackButtons, fmtDate } from '../components/ui';
 
-export const sagaName = { infinity: 'The Infinity Saga', multiverse: 'The Multiverse Saga', legacy: 'Outside the numbered phases' } as const;
+export const sagaName = { infinity: 'The Infinity Saga', multiverse: 'The Multiverse Saga', mutant: 'The Mutant Saga', legacy: 'Outside the numbered phases' } as const;
 export const inCast = (p: Project, id: string) => id in p.cast || id in p.villains || !!characters.find((c) => c.id === id)?.also?.includes(p.id);
 const charOptions: [string, string][] = [['all', 'Anyone'], ...[...characters].filter((c) => projects.filter((p) => inCast(p, c.id)).length > 1).sort((a, b) => a.name.localeCompare(b.name)).map((c): [string, string] => [c.id, c.name])];
 
@@ -94,8 +94,8 @@ export default function Timeline() {
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           <Select label="Format" value={f.type} onChange={(type) => set({ type })} options={[['all', 'Everything'], ['movie', 'Films'], ['series', 'Series and specials']]} />
-          <Select label="Saga" value={f.saga} onChange={(saga) => set({ saga })} options={[['all', 'All sagas'], ['infinity', 'Infinity Saga'], ['multiverse', 'Multiverse Saga'], ['legacy', 'Outside the phases']]} />
-          <Select label="Phase" value={f.phase} onChange={(phase) => set({ phase })} options={[['all', 'All phases'], ...[1, 2, 3, 4, 5, 6].map((n): [string, string] => [String(n), `Phase ${n}`])]} />
+          <Select label="Saga" value={f.saga} onChange={(saga) => set({ saga })} options={[['all', 'All sagas'], ['infinity', 'Infinity Saga'], ['multiverse', 'Multiverse Saga'], ['mutant', 'Mutant Saga'], ['legacy', 'Outside the phases']]} />
+          <Select label="Phase" value={f.phase} onChange={(phase) => set({ phase })} options={[['all', 'All phases'], ...[1, 2, 3, 4, 5, 6, 7].map((n): [string, string] => [String(n), `Phase ${n}`])]} />
           <Select label="Character" value={f.who} onChange={(who) => set({ who })} options={charOptions} />
           <Select label="Continuity" value={f.canon} onChange={(canon) => set({ canon })} options={[['all', 'All'], ['core', 'Main continuity'], ['alt', 'Another universe'], ['disputed', 'Disputed canon']]} />
           <Select label="Direction" value={f.dir} onChange={(dir) => set({ dir })} options={[['asc', 'Earliest first'], ['desc', 'Latest first']]} />
