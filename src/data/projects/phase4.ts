@@ -60,7 +60,7 @@ export const phase4: Project[] = [
     'He Who Remains explains that he ended a war between his own variants by allowing only one timeline. Kill him, and they all return.',
     'Loki hesitates. Sylvie kills him, and the timeline branches without limit.'
   ],
-  cast: { loki: 'Denied his glorious purpose, he has to find a real one.', sylvie: 'Wants revenge for a stolen childhood.', mobius: 'Believes in the job until he learns what it took from him.', 'he-who-remains': 'Tired, lonely and ready for someone else to choose.', 'Ravonna Renslayer': 'Protects an institution she knows is a lie.' , 'Hunter B-15': 'Turns against the TVA once she has seen her own past.' },
+  cast: { loki: 'Denied his glorious purpose, he has to find a real one.', sylvie: 'Wants revenge for a stolen childhood.', mobius: 'Believes in the job until he learns what it took from him.', 'he-who-remains': 'Tired, lonely and ready for someone else to choose.', 'ravonna-renslayer': 'Protects an institution she knows is a lie.', 'kid-loki': 'Survives in the Void.', 'classic-loki': 'Tired of hiding.', 'alligator-loki': 'An alligator.', 'miss-minutes': 'Serves someone the agents have never met.' , 'Hunter B-15': 'Turns against the TVA once she has seen her own past.' },
   villains: { 'he-who-remains': 'Prevent a multiversal war by removing free will.' },
   events: ['Loki variant arrested', 'TVA’s origin revealed', 'He Who Remains killed', 'Multiverse unleashed'],
   growth: 'A man obsessed with ruling is offered everything and asks only for time to think.',
@@ -198,8 +198,8 @@ export const phase4: Project[] = [
     'Ned opens portals to two other Peter Parkers, and the three cure the villains at the Statue of Liberty.',
     'The sky splits as more universes break through. Peter asks Strange to make everyone forget him, saving the world and losing MJ and Ned.'
   ],
-  cast: { 'peter-parker': 'Believes everyone deserves a second chance.', mj: 'Loves him, and promises to find him again.', 'ned-leeds': 'Unexpectedly capable of magic.', 'stephen-strange': 'Agrees too quickly and regrets it.', 'May Parker': 'Says the words about power and responsibility, and means them.', 'matt-murdock': 'A very good lawyer.' },
-  villains: { 'Green Goblin': 'Prove that Peter’s morality is a weakness.', 'Doctor Octopus, Electro, Sandman and Lizard': 'Mostly to survive. They are patients as much as villains.' },
+  cast: { 'peter-parker': 'Believes everyone deserves a second chance.', mj: 'Loves him, and promises to find him again.', 'ned-leeds': 'Unexpectedly capable of magic.', 'stephen-strange': 'Agrees too quickly and regrets it.', 'May Parker': 'Says the words about power and responsibility, and means them.', 'matt-murdock': 'A very good lawyer.', 'peter-parker-tobey': 'Has had years to live with his mistakes.', 'peter-parker-andrew': 'Still carrying Gwen’s death.' },
+  villains: { 'norman-osborn': 'Prove that Peter’s morality is a weakness.', 'otto-octavius': 'To survive. He is a patient as much as a villain.', 'max-dillon': 'To keep the power he has found here.', 'flint-marko': 'To go home to his daughter.', 'curt-connors': 'To survive.' },
   events: ['Multiverse breach', 'May’s death', 'World forgets Peter Parker'],
   growth: 'Peter becomes the Spider-Man of the comics: poor, alone, anonymous and by his own choice.',
   references: 'Tobey Maguire and Andrew Garfield return, each getting closure his own series never gave him.',
@@ -244,7 +244,7 @@ export const phase4: Project[] = [
     'Strange uses the Darkhold to control the corpse of his own variant, and helps America trust herself. She sends Wanda to face her terrified sons.',
     'Horrified, Wanda destroys the Darkhold in every universe and brings Mount Wundagore down on herself.'
   ],
-  cast: { 'stephen-strange': 'Keeps being asked whether he is happy.', 'wanda-maximoff': 'Thinks a mother’s love justifies anything.', 'america-chavez': 'Blames herself for losing her parents.', wong: 'Sorcerer Supreme, and the sensible one.', 'charles-xavier': 'An Earth-838 version, who tries to help Wanda.' },
+  cast: { 'stephen-strange': 'Keeps being asked whether he is happy.', 'wanda-maximoff': 'Thinks a mother’s love justifies anything.', 'america-chavez': 'Blames herself for losing her parents.', wong: 'Sorcerer Supreme, and the sensible one.', 'charles-xavier': 'An Earth-838 version, who tries to help Wanda.', 'karl-mordo': 'The Earth-838 Sorcerer Supreme, who hands Strange over to the Illuminati.', 'captain-carter': 'On the Illuminati.', 'black-bolt': 'On the Illuminati.', 'reed-richards-838': 'On the Illuminati.', 'captain-marvel-838': 'On the Illuminati.' },
   villains: { 'wanda-maximoff': 'To be reunited with her children by taking another mother’s place.' },
   events: ['Illuminati killed', 'Incursions defined', 'Darkhold destroyed', 'Wanda presumed dead'],
   growth: 'Strange learns to trust someone else with the knife. Wanda sees herself through her children’s eyes.',

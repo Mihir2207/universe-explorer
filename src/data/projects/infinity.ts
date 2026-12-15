@@ -309,7 +309,7 @@ export const infinity: Project[] = [
     'Strange learns that the Ancient One has been drawing on the same dimension to prolong her life. She dies after telling him that it is not about him.',
     'With Hong Kong in ruins, Strange uses the Time Stone to trap Dormammu in a loop, dying over and over until the entity agrees to leave.'
   ],
-  cast: { 'stephen-strange': 'Came for his hands and stayed for something bigger.', wong: 'Guards the library and, later, everything else.', 'Karl Mordo': 'Cannot accept that the rules he lived by were broken by his teacher.', 'Christine Palmer': 'The life Strange keeps failing to choose.', 'the-ancient-one': 'Keeps the peace with a compromise she hides.' },
+  cast: { 'stephen-strange': 'Came for his hands and stayed for something bigger.', wong: 'Guards the library and, later, everything else.', 'karl-mordo': 'Cannot accept that the rules he lived by were broken by his teacher.', 'Christine Palmer': 'The life Strange keeps failing to choose.', 'the-ancient-one': 'Keeps the peace with a compromise she hides.' },
   villains: { 'Kaecilius': 'An end to death, by handing Earth to Dormammu.', 'Dormammu': 'Absorb every universe into his own.' },
   events: ['Time Stone revealed', 'Dormammu bargain', 'Death of the Ancient One'],
   growth: 'Strange learns to lose on purpose. The habit of bending natural law does not go away.',

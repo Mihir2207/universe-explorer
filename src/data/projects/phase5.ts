@@ -76,8 +76,8 @@ export const phase5: Project[] = [
     'Loki learns to control his slipping and spends centuries trying again. He discovers the Loom was designed to destroy the branches and protect one timeline.',
     'He refuses both choices offered to him. He destroys the Loom, takes hold of the dying timelines and revives them, weaving them into a great tree with himself at the centre, alone.'
   ],
-  cast: { loki: 'Says he wants his friends back, and gives them up to save them.', mobius: 'Finally goes to look at the life he had.', sylvie: 'Wants to be left alone to live.', 'Ouroboros': 'Wrote the manual.', 'Victor Timely': 'A showman who tries to be brave.', 'Hunter B-15': 'Takes the TVA in a new direction.' },
-  villains: { 'he-who-remains': 'Make Loki accept that a throne is the only way.', 'Ravonna Renslayer': 'Regain a place she feels she was robbed of.' },
+  cast: { loki: 'Says he wants his friends back, and gives them up to save them.', mobius: 'Finally goes to look at the life he had.', sylvie: 'Wants to be left alone to live.', ouroboros: 'Wrote the manual.', 'victor-timely': 'A showman who tries to be brave.', 'miss-minutes': 'Still loyal to He Who Remains.', 'Hunter B-15': 'Takes the TVA in a new direction.' },
+  villains: { 'he-who-remains': 'Make Loki accept that a throne is the only way.', 'ravonna-renslayer': 'Regain a place she feels she was robbed of.' },
   events: ['Temporal Loom destroyed', 'Loki becomes guardian of the multiverse', 'TVA reformed'],
   growth: 'In 2011, Loki wanted a throne. He gets one, and it is a sacrifice nobody will ever thank him for.',
   references: 'His final words to his friends echo his last line as a villain in Thor, with the meaning reversed.',
@@ -130,8 +130,8 @@ export const phase5: Project[] = [
     'Forgotten heroes, including Gambit, Elektra, Blade and Laura, help them escape.',
     'Cassandra tries to use the machine to destroy all timelines. Wade and Logan destroy it together and survive. The TVA lets Logan stay.'
   ],
-  cast: { 'wade-wilson': 'Wants to matter to the people in one small photograph.', logan: 'A failure in his own universe, offered another.', gambit: 'Waiting for a chance he never got.', 'Laura': 'Remembers a better Logan.' },
-  villains: { 'Cassandra Nova': 'End every universe and rule the empty one.', 'Mr. Paradox': 'Efficiency, without permission.' },
+  cast: { 'wade-wilson': 'Wants to matter to the people in one small photograph.', logan: 'A failure in his own universe, offered another.', gambit: 'Waiting for a chance he never got.', 'laura-kinney': 'Remembers a better Logan.', 'johnny-storm-fox': 'Thinks the Void is a joke.', elektra: 'Forgotten, and fighting anyway.', blade: 'Forgotten, and fighting anyway.' },
+  villains: { 'cassandra-nova': 'End every universe and rule the empty one.', 'mr-paradox': 'Efficiency, without permission.' },
   events: ['Earth-10005 saved', 'Logan variant finds a home', 'Fox-era heroes return'],
   growth: 'Both men accept a second chance they do not think they deserve.', references: 'Jokes about the state of the MCU are aimed at the audience and the studio alike.', eggs: ['Chris Evans plays Johnny Storm, not Captain America.', 'The Void is full of props from older films.'],
   credits: ['Behind-the-scenes footage of the Fox films.', 'Recorded proof that Johnny really did say it.'],
