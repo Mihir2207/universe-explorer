@@ -25,8 +25,8 @@ export function ShareLink({ path, title, text, className = buttonClass.ghost, ch
   );
 }
 
-/** Shows a 9:16 picture with buttons to share or save it. `draw` must be memoized: a new function means a new picture. */
-export function ShareImage({ draw, alt, fileName }: { draw: (c: CanvasRenderingContext2D) => void; alt: string; fileName: string }) {
+/** Shows a picture (9:16 unless `size` says otherwise) with buttons to share or save it. `draw` must be memoized: a new function means a new picture. */
+export function ShareImage({ draw, alt, fileName, size = STORY }: { draw: (c: CanvasRenderingContext2D) => void; alt: string; fileName: string; size?: { w: number; h: number } }) {
   const [src, setSrc] = useState(''), [error, setError] = useState(false), file = useRef<File | null>(null);
   useEffect(() => {
     let live = true;
@@ -34,7 +34,7 @@ export function ShareImage({ draw, alt, fileName }: { draw: (c: CanvasRenderingC
     const t = setTimeout(async () => {
       try {
         await fontsReady();
-        const canvas = document.createElement('canvas'); canvas.width = STORY.w; canvas.height = STORY.h;
+        const canvas = document.createElement('canvas'); canvas.width = size.w; canvas.height = size.h;
         draw(canvas.getContext('2d')!);
         const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.93));
         if (!blob) throw new Error('No image');
@@ -44,7 +44,7 @@ export function ShareImage({ draw, alt, fileName }: { draw: (c: CanvasRenderingC
       } catch { if (live) setError(true); }
     }, 120);
     return () => { live = false; clearTimeout(t); };
-  }, [draw, fileName]);
+  }, [draw, fileName, size]);
 
   const save = () => { const a = document.createElement('a'); a.href = src; a.download = `${fileName}.jpg`; document.body.append(a); a.click(); a.remove(); };
   const share = async () => {
@@ -53,8 +53,8 @@ export function ShareImage({ draw, alt, fileName }: { draw: (c: CanvasRenderingC
     try { await navigator.share(data); } catch (e) { if (!cancelled(e)) save(); }
   };
   return (
-    <div className="mx-auto w-full max-w-sm">
-      <div className="aspect-[9/16] overflow-hidden rounded-xl border border-line bg-panel">{src && <img src={src} alt={alt} width={STORY.w} height={STORY.h} className="size-full" />}</div>
+    <div className={`mx-auto w-full ${size.w > size.h ? 'max-w-2xl' : 'max-w-sm'}`}>
+      <div style={{ aspectRatio: `${size.w} / ${size.h}` }} className="overflow-hidden rounded-xl border border-line bg-panel">{src && <img src={src} alt={alt} width={size.w} height={size.h} className="size-full" />}</div>
       {error ? <p role="alert" className="mt-4 text-mute">Your browser could not make the picture. Try opening this page in Chrome or Safari.</p> : (
         <>
           <div className="mt-4 grid grid-cols-2 gap-3">

@@ -89,11 +89,12 @@ await page.getByRole('button', { name: 'Save unwatched essentials' }).click(); a
 await page.goto(`${base}/before-doomsday`); const poster = page.getByRole('img', { name: /^Poster reading/ }); await poster.waitFor();
 const before = await poster.getAttribute('src');
 const changed = async (old) => { try { await page.waitForFunction((o) => { const s = document.querySelector('img[alt^="Poster reading"]')?.src; return s && s !== o; }, old, { timeout: 5000 }); return true; } catch { return false; } };
-for (const d of ['Collision', 'Incursion']) { const old = await poster.getAttribute('src'); await page.getByRole('button', { name: d, exact: true }).click(); check(`poster design ${d}`, await changed(old)); }
+for (const d of ['Collision', 'Incursion', 'Portal', 'Shattered', 'Cosmos']) { const old = await poster.getAttribute('src'); await page.getByRole('button', { name: d, exact: true }).click(); check(`poster design ${d}`, await changed(old)); }
 await page.getByRole('button', { name: '4 stars' }).click(); await page.getByLabel('Your name (optional)').fill('Sam'); await page.waitForTimeout(700);
 check('poster is 9:16', await poster.evaluate((i) => i.naturalWidth === 1080 && i.naturalHeight === 1920) && (await poster.getAttribute('src')) !== before);
 const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save', exact: true }).click()]);
 check('poster saves as a file', saved.suggestedFilename() === 'avengers-doomsday-poster.jpg');
+{ const old = await poster.getAttribute('src'); await page.getByRole('button', { name: 'Landscape (16:9)' }).click(); await changed(old); check('landscape poster is 16:9', await poster.evaluate((i) => i.naturalWidth === 1920 && i.naturalHeight === 1080)); }
 
 // quiz
 await page.goto(`${base}/quiz`); let points = 0;

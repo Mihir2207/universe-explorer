@@ -74,7 +74,7 @@ export default function Doomsday() {
         <div className={characterGrid}>{cast.map((id) => <CharacterCard key={id} character={characterById.get(id)!} />)}</div>
       </Section>
 
-      <Section id="poster" title="Make your Doomsday poster" intro="A picture for your story, sized 9:16, to tell everyone you have seen it.">
+      <Section id="poster" title="Make your Doomsday poster" intro="A picture to tell everyone you have seen it: portrait (9:16) for stories and reels, or landscape (16:9) for posts and X.">
         <PosterMaker />
       </Section>
 

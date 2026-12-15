@@ -3,9 +3,13 @@ import { PALETTES, type Palette } from './palettes';
 
 type Ctx = CanvasRenderingContext2D;
 export const STORY = { w: 1080, h: 1920 };
-export const designs = [['strands', 'Timelines'], ['collision', 'Collision'], ['incursion', 'Incursion']] as const;
+export const WIDE = { w: 1920, h: 1080 };
+export const designs = [['mask', 'The Mask'], ['collision', 'Collision'], ['incursion', 'Incursion'], ['portal', 'Portal'], ['shattered', 'Shattered'], ['cosmos', 'Cosmos']] as const;
+export const formats = [['story', 'Portrait (9:16)'], ['wide', 'Landscape (16:9)']] as const;
+export type Format = (typeof formats)[number][0];
 export type Design = (typeof designs)[number][0];
-export interface WatchedPoster { design: Design; seen: boolean; name: string; line: string; rating: number }
+export const sizeOf = (f: Format) => (f === 'wide' ? WIDE : STORY);
+export interface WatchedPoster { design: Design; format: Format; seen: boolean; name: string; line: string; rating: number }
 
 const DISPLAY = '"Big Shoulders Variable"', BODY = '"Instrument Sans Variable"';
 /** A canvas does not wait for web fonts, so they have to be loaded before drawing. */
@@ -36,37 +40,151 @@ export function paintStrands(c: Ctx, w: number, h: number, fx: number, fy: numbe
   c.restore();
 }
 
-function paintCollision(c: Ctx) {
-  const cx = 540, cy = 450, r = 255;
+type Art = { w: number; h: number; fx: number; fy: number; s: number };
+
+function stars(c: Ctx, { w, h }: Art, seed: number, n: number) {
+  const rnd = random(seed);
+  for (let i = 0; i < n; i++) { c.fillStyle = `rgba(222,255,234,${0.08 + rnd() * 0.45})`; c.beginPath(); c.arc(rnd() * w, rnd() * h, 0.6 + rnd() * 1.6, 0, 7); c.fill(); }
+}
+
+/** Three circles, the three universes of the film, overlapping at a bright point. */
+function paintCollision(c: Ctx, { fx, fy, s }: Art) {
+  const r = 255 * s;
   c.save(); c.globalCompositeOperation = 'lighter';
-  glow(c, cx, cy, 760, [[0, 'rgba(48,200,112,.34)'], [0.5, 'rgba(16,110,60,.14)'], [1, 'rgba(0,0,0,0)']]);
-  const circles: [number, number, string][] = [[cx - 150, cy - 90, '150,172,158'], [cx + 150, cy - 90, '31,168,90'], [cx, cy + 165, '201,162,75']];
+  glow(c, fx, fy, 760 * s, [[0, 'rgba(48,200,112,.34)'], [0.5, 'rgba(16,110,60,.14)'], [1, 'rgba(0,0,0,0)']]);
+  const circles: [number, number, string][] = [[fx - 150 * s, fy - 90 * s, '150,172,158'], [fx + 150 * s, fy - 90 * s, '31,168,90'], [fx, fy + 165 * s, '201,162,75']];
   for (const [x, y, color] of circles) {
     glow(c, x, y, r, [[0, `rgba(${color},.05)`], [0.8, `rgba(${color},.16)`], [0.99, `rgba(${color},.34)`], [1, 'rgba(0,0,0,0)']]);
-    for (let i = 0; i < 4; i++) { c.strokeStyle = `rgba(${color},${0.95 - i * 0.26})`; c.lineWidth = i ? 1.5 : 5; c.setLineDash(i ? [40 + i * 60, 18 * i] : []); c.beginPath(); c.arc(x, y, r + i * 20, i, i + 6.283); c.stroke(); }
+    for (let i = 0; i < 4; i++) { c.strokeStyle = `rgba(${color},${0.95 - i * 0.26})`; c.lineWidth = (i ? 1.5 : 5) * s; c.setLineDash(i ? [(40 + i * 60) * s, 18 * i * s] : []); c.beginPath(); c.arc(x, y, r + i * 20 * s, i, i + 6.283); c.stroke(); }
   }
   c.setLineDash([]);
-  glow(c, cx, cy, 190, [[0, 'rgba(255,255,255,1)'], [0.14, 'rgba(196,255,218,.8)'], [0.5, 'rgba(31,168,90,.3)'], [1, 'rgba(0,0,0,0)']]);
+  glow(c, fx, fy, 190 * s, [[0, 'rgba(255,255,255,1)'], [0.14, 'rgba(196,255,218,.8)'], [0.5, 'rgba(31,168,90,.3)'], [1, 'rgba(0,0,0,0)']]);
   c.restore();
 }
 
-function paintIncursion(c: Ctx) {
-  const rnd = random(5);
-  for (let i = 0; i < 150; i++) { c.fillStyle = `rgba(222,255,234,${0.1 + rnd() * 0.5})`; c.beginPath(); c.arc(rnd() * 1080, rnd() * 1920, 0.6 + rnd() * 1.7, 0, 7); c.fill(); }
-  // Two worlds, one above and one below, almost touching.
-  for (const [y, dir] of [[-620, 1], [1580, -1]]) {
-    const r = 1080, edge = y + dir * r, g = c.createLinearGradient(0, edge - dir * 420, 0, edge);
+/** Two worlds, one above and one below, almost touching. */
+function paintIncursion(c: Ctx, a: Art) {
+  const { fx, fy, s } = a, rnd = random(5);
+  stars(c, a, 5, 150);
+  for (const dir of [1, -1]) {
+    const r = 1080 * s, y = fy - dir * 1100 * s, edge = y + dir * r, g = c.createLinearGradient(0, edge - dir * 420 * s, 0, edge);
     g.addColorStop(0, '#030705'); g.addColorStop(0.75, '#0a2417'); g.addColorStop(1, '#2d9c60');
-    c.save(); c.shadowColor = 'rgba(80,230,140,.9)'; c.shadowBlur = 90; c.fillStyle = g; c.beginPath(); c.arc(540, y, r, 0, 7); c.fill(); c.restore();
-    c.save(); c.beginPath(); c.arc(540, y, r, 0, 7); c.clip();
-    for (let i = 0; i < 46; i++) { const d = rnd() * 230, a = (rnd() - 0.5) * 1; c.strokeStyle = `rgba(150,255,196,${0.28 * (1 - d / 230)})`; c.lineWidth = 1 + rnd() * 3; c.beginPath(); c.arc(540, y, r - d, dir * Math.PI / 2 + a, dir * Math.PI / 2 + a + 0.05 + rnd() * 0.25); c.stroke(); }
+    c.save(); c.shadowColor = 'rgba(80,230,140,.9)'; c.shadowBlur = 90 * s; c.fillStyle = g; c.beginPath(); c.arc(fx, y, r, 0, 7); c.fill(); c.restore();
+    c.save(); c.beginPath(); c.arc(fx, y, r, 0, 7); c.clip();
+    for (let i = 0; i < 46; i++) { const d = rnd() * 230 * s, t = (rnd() - 0.5) * 1; c.strokeStyle = `rgba(150,255,196,${0.28 * (1 - d / (230 * s))})`; c.lineWidth = (1 + rnd() * 3) * s; c.beginPath(); c.arc(fx, y, r - d, dir * Math.PI / 2 + t, dir * Math.PI / 2 + t + 0.05 + rnd() * 0.25); c.stroke(); }
     c.restore();
   }
-  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(540, 480); c.scale(1, 0.1);
-  glow(c, 0, 0, 900, [[0, 'rgba(255,255,255,1)'], [0.12, 'rgba(196,255,218,.85)'], [0.45, 'rgba(48,200,112,.4)'], [1, 'rgba(0,0,0,0)']]);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(fx, fy); c.scale(1, 0.1);
+  glow(c, 0, 0, 900 * s, [[0, 'rgba(255,255,255,1)'], [0.12, 'rgba(196,255,218,.85)'], [0.45, 'rgba(48,200,112,.4)'], [1, 'rgba(0,0,0,0)']]);
   c.restore(); c.save(); c.globalCompositeOperation = 'lighter';
-  glow(c, 540, 480, 420, [[0, 'rgba(222,255,234,.75)'], [0.2, 'rgba(48,200,112,.32)'], [1, 'rgba(0,0,0,0)']]); c.restore();
+  glow(c, fx, fy, 420 * s, [[0, 'rgba(222,255,234,.75)'], [0.2, 'rgba(48,200,112,.32)'], [1, 'rgba(0,0,0,0)']]); c.restore();
 }
+
+/** An iron mask under a hood, with glowing eyes. Drawn from simple shapes, not traced from any film image. */
+function paintMask(c: Ctx, { fx, fy, s }: Art) {
+  c.save(); c.globalCompositeOperation = 'lighter';
+  glow(c, fx, fy - 40 * s, 700 * s, [[0, 'rgba(48,200,112,.42)'], [0.45, 'rgba(16,110,60,.16)'], [1, 'rgba(0,0,0,0)']]);
+  c.restore();
+  c.save(); c.translate(fx, fy); c.scale(s, s);
+  // Hood
+  const hood = c.createLinearGradient(0, -420, 0, 900); hood.addColorStop(0, '#12402a'); hood.addColorStop(0.5, '#061a10'); hood.addColorStop(1, '#020805');
+  c.beginPath(); c.moveTo(-620, 1700); c.bezierCurveTo(-560, 600, -340, 520, -330, 300); c.bezierCurveTo(-360, 40, -300, -400, 0, -410); c.bezierCurveTo(300, -400, 360, 40, 330, 300); c.bezierCurveTo(340, 520, 560, 600, 620, 1700); c.closePath();
+  c.fillStyle = hood; c.shadowColor = 'rgba(80,230,140,.7)'; c.shadowBlur = 60; c.fill(); c.shadowBlur = 0;
+  c.strokeStyle = 'rgba(120,240,170,.35)'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#010302'; c.beginPath(); c.ellipse(0, 10, 225, 300, 0, 0, 7); c.fill();
+  // Face plate
+  const face = () => { c.beginPath(); c.moveTo(-190, -120); c.quadraticCurveTo(-190, -265, 0, -265); c.quadraticCurveTo(190, -265, 190, -120); c.lineTo(185, 40); c.quadraticCurveTo(180, 160, 120, 215); c.quadraticCurveTo(70, 262, 0, 262); c.quadraticCurveTo(-70, 262, -120, 215); c.quadraticCurveTo(-180, 160, -185, 40); c.closePath(); };
+  const metal = c.createLinearGradient(-190, -265, 190, 262); metal.addColorStop(0, '#e6ece8'); metal.addColorStop(0.35, '#9aa59f'); metal.addColorStop(0.7, '#4d5752'); metal.addColorStop(1, '#1b211e');
+  face(); c.fillStyle = metal; c.fill();
+  c.save(); face(); c.clip();
+  const sheen = c.createLinearGradient(-190, 0, 190, 0); sheen.addColorStop(0, 'rgba(0,0,0,.35)'); sheen.addColorStop(0.45, 'rgba(255,255,255,.12)'); sheen.addColorStop(0.55, 'rgba(0,0,0,.08)'); sheen.addColorStop(1, 'rgba(0,0,0,.45)');
+  c.fillStyle = sheen; c.fillRect(-200, -270, 400, 540);
+  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -265); c.lineTo(0, -60); c.stroke();
+  c.beginPath(); c.moveTo(-190, -95); c.quadraticCurveTo(0, -70, 190, -95); c.stroke();
+  c.beginPath(); c.moveTo(-25, -30); c.lineTo(0, 90); c.lineTo(25, -30); c.stroke();
+  c.restore();
+  face(); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; c.stroke();
+  // Eyes
+  for (const side of [-1, 1]) {
+    c.beginPath(); c.moveTo(side * 38, -42); c.lineTo(side * 152, -62); c.lineTo(side * 146, -24); c.lineTo(side * 44, -14); c.closePath();
+    c.fillStyle = '#000'; c.fill();
+    c.save(); c.shadowColor = 'rgba(90,255,150,1)'; c.shadowBlur = 50; c.fillStyle = 'rgba(140,255,185,.95)'; c.scale(1, 0.55); c.beginPath(); c.ellipse(side * 95, -66, 46, 12, 0, 0, 7); c.fill(); c.restore();
+  }
+  // Mouth grille
+  c.fillStyle = '#060908'; c.beginPath(); c.roundRect(-82, 128, 164, 74, 10); c.fill();
+  c.strokeStyle = 'rgba(150,165,158,.7)'; c.lineWidth = 4;
+  for (let i = 0; i < 5; i++) { const y = 140 + i * 13; c.beginPath(); c.moveTo(-72, y); c.lineTo(72, y); c.stroke(); }
+  c.fillStyle = 'rgba(30,36,33,.9)';
+  for (const [x, y] of [[-160, -150], [160, -150], [-165, 60], [165, 60], [-110, 200], [110, 200]]) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); }
+  c.restore();
+}
+
+/** A ring of sparks, like a doorway opening between worlds. */
+function paintPortal(c: Ctx, a: Art) {
+  const { fx, s } = a, fy = a.fy - 40 * a.s, R = 300 * s, rnd = random(23);
+  stars(c, a, 9, 110);
+  const inner = c.createRadialGradient(fx, fy, 0, fx, fy, R);
+  inner.addColorStop(0, '#0d3a24'); inner.addColorStop(0.8, '#04140c'); inner.addColorStop(1, '#020604');
+  c.fillStyle = inner; c.beginPath(); c.arc(fx, fy, R, 0, 7); c.fill();
+  c.save(); c.globalCompositeOperation = 'lighter';
+  glow(c, fx, fy, R * 1.9, [[0.45, 'rgba(0,0,0,0)'], [0.52, 'rgba(48,200,112,.38)'], [0.62, 'rgba(201,162,75,.14)'], [1, 'rgba(0,0,0,0)']]);
+  const colors = ['255,226,150', '120,255,170', '236,208,138', '255,255,255'];
+  for (let i = 0; i < 1400; i++) {
+    const t = rnd() * 6.283, r = R + (rnd() + rnd() - 1) * 26 * s, x = fx + Math.cos(t) * r, y = fy + Math.sin(t) * r, len = (8 + rnd() * 38) * s;
+    c.strokeStyle = `rgba(${colors[i % 4]},${0.25 + rnd() * 0.6})`; c.lineWidth = (0.8 + rnd() * 2) * s;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x - Math.sin(t) * len, y + Math.cos(t) * len); c.stroke();
+  }
+  for (let i = 0; i < 160; i++) {
+    const t = rnd() * 6.283, r = R + rnd() * 260 * s, x = fx + Math.cos(t) * r, y = fy + Math.sin(t) * r;
+    c.fillStyle = `rgba(${colors[i % 3]},${0.2 + rnd() * 0.6})`; c.beginPath(); c.arc(x, y + rnd() * 60 * s, (1 + rnd() * 2.4) * s, 0, 7); c.fill();
+  }
+  c.restore();
+}
+
+/** Reality cracking like glass from a single point. */
+function paintShattered(c: Ctx, a: Art) {
+  const { fx, fy, s } = a, rnd = random(41), n = 22, K = 9;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  glow(c, fx, fy, 820 * s, [[0, 'rgba(48,200,112,.4)'], [0.35, 'rgba(16,110,60,.14)'], [1, 'rgba(0,0,0,0)']]);
+  c.restore();
+  const pts: [number, number][][] = [];
+  for (let i = 0; i < n; i++) {
+    const base = (i / n) * 6.283 + (rnd() - 0.5) * 0.18, ray: [number, number][] = [];
+    for (let k = 0; k < K; k++) { const r = (k ? 50 * Math.pow(1.62, k) : 14) * s * (0.85 + rnd() * 0.3), t = base + (rnd() - 0.5) * 0.08; ray.push([fx + Math.cos(t) * r, fy + Math.sin(t) * r]); }
+    pts.push(ray);
+  }
+  for (let i = 0; i < n; i++) for (let k = 0; k < K - 1; k++) {
+    if (rnd() < 0.45) continue;
+    const A = pts[i][k], B = pts[(i + 1) % n][k], C = pts[(i + 1) % n][k + 1], D = pts[i][k + 1];
+    const g = c.createLinearGradient(A[0], A[1], C[0], C[1]); g.addColorStop(0, `rgba(200,255,222,${0.03 + rnd() * 0.12})`); g.addColorStop(1, 'rgba(48,200,112,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.lineTo(...C); c.lineTo(...D); c.closePath(); c.fill();
+  }
+  c.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < K - 1; k++) { c.strokeStyle = `rgba(222,255,234,${0.75 - k * 0.08})`; c.lineWidth = Math.max(0.8, (3.2 - k * 0.32) * s); c.beginPath(); c.moveTo(...pts[i][k]); c.lineTo(...pts[i][k + 1]); c.stroke(); }
+    for (let k = 1; k < K; k++) if (rnd() < 0.6) { c.strokeStyle = `rgba(150,255,196,${0.5 - k * 0.045})`; c.lineWidth = Math.max(0.6, (2 - k * 0.15) * s); c.beginPath(); c.moveTo(...pts[i][k]); c.lineTo(...pts[(i + 1) % n][k]); c.stroke(); }
+  }
+  c.save(); c.globalCompositeOperation = 'lighter';
+  glow(c, fx, fy, 160 * s, [[0, 'rgba(255,255,255,1)'], [0.2, 'rgba(196,255,218,.7)'], [1, 'rgba(0,0,0,0)']]); c.restore();
+}
+
+/** A spiral galaxy, tilted. */
+function paintCosmos(c: Ctx, a: Art) {
+  const { fx, fy, s } = a, rnd = random(77);
+  stars(c, a, 3, 220);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(fx, fy); c.rotate(-0.35); c.scale(1, 0.58);
+  glow(c, 0, 0, 820 * s, [[0, 'rgba(120,255,170,.4)'], [0.5, 'rgba(16,110,60,.12)'], [1, 'rgba(0,0,0,0)']]);
+  const colors = ['150,255,196', '236,208,138', '255,255,255', '48,200,112'];
+  for (let i = 0; i < 7000; i++) {
+    const t = Math.pow(rnd(), 0.8), r = t * 720 * s, arm = (i % 3) * 2.094, ang = arm + t * 4.6 + (rnd() - 0.5) * (0.9 - t * 0.5), spread = (rnd() - 0.5) * 40 * s * (1 - t * 0.6);
+    c.fillStyle = `rgba(${colors[i % 4]},${(0.3 + rnd() * 0.6) * (1 - t * 0.5)})`;
+    const size = (0.8 + rnd() * 2.2) * s; c.fillRect(Math.cos(ang) * r + spread, Math.sin(ang) * r + spread, size, size);
+  }
+  glow(c, 0, 0, 280 * s, [[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(255,240,200,.75)'], [0.6, 'rgba(201,162,75,.2)'], [1, 'rgba(0,0,0,0)']]);
+  c.restore();
+}
+
+const painters: Record<Design, (c: Ctx, a: Art) => void> = { mask: paintMask, collision: paintCollision, incursion: paintIncursion, portal: paintPortal, shattered: paintShattered, cosmos: paintCosmos };
 
 /** Largest font size at which the text fits, up to a limit. */
 function fit(c: Ctx, text: string, width: number, max: number, font: (s: number) => string) {
@@ -96,41 +214,53 @@ function shade(c: Ctx, color: string) {
   g.addColorStop(0, `rgba(${color},0)`); g.addColorStop(0.3, `rgba(${color},.82)`); g.addColorStop(1, `rgba(${color},1)`);
   c.fillStyle = g; c.fillRect(0, 560, 1080, 1360);
 }
-function footer(c: Ctx, site: string, note: string) {
-  c.textAlign = 'center'; c.fillStyle = '#c9d8cf'; c.font = body(600)(30); c.fillText(site, 540, 1628);
-  c.fillStyle = 'rgba(201,216,207,.62)'; c.font = body(500)(23); c.fillText(note, 540, 1668);
+function footer(c: Ctx, site: string, note: string, x = 540, y = 1628) {
+  c.textAlign = 'center'; c.fillStyle = '#c9d8cf'; c.font = body(600)(30); c.fillText(site, x, y);
+  c.fillStyle = 'rgba(201,216,207,.62)'; c.font = body(500)(23); c.fillText(note, x, y + 40);
 }
 
-/** 9:16. Words stay out of the top 250 and bottom 250 pixels, where story apps put their own controls. */
-export function drawWatched(c: Ctx, o: WatchedPoster, site: string) {
-  c.fillStyle = '#040806'; c.fillRect(0, 0, 1080, 1920);
-  if (o.design === 'strands') paintStrands(c, 1080, 1920, 540, 460, 'doom');
-  else if (o.design === 'collision') paintCollision(c); else paintIncursion(c);
-  shade(c, '4,8,6');
-
+/** Lays out the words from the first baseline `y`, and returns where they end. With `paint` false it only measures. */
+function words(c: Ctx, o: WatchedPoster, x: number, width: number, y: number, head: number, paint: boolean) {
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  let y = 826;
-  c.fillStyle = '#e9f5ed'; c.font = display(800)(92); c.fillText(o.seen ? 'I’VE WATCHED' : 'I’M WATCHING', 540, y);
+  c.fillStyle = '#e9f5ed'; c.font = display(800)(head); if (paint) c.fillText(o.seen ? 'I’VE WATCHED' : 'I’M WATCHING', x, y);
   y += 14;
-  const metal = c.createLinearGradient(0, y + 40, 0, y + 530);
+  const max = Math.round(head * 3.25), metal = c.createLinearGradient(0, y + 40, 0, y + max * 1.77);
   metal.addColorStop(0, '#f6fbf7'); metal.addColorStop(0.42, '#b9cdc0'); metal.addColorStop(1, '#3fae70');
   for (const word of ['AVENGERS', 'DOOMSDAY']) {
-    const s = fit(c, word, 930, 300, display(900));
-    y += Math.round(s * 0.86); c.font = display(900)(s); c.fillStyle = metal; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; c.fillText(word, 540, y); c.shadowBlur = 0;
+    const s = fit(c, word, width, max, display(900));
+    y += Math.round(s * 0.86); c.font = display(900)(s); c.fillStyle = metal; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; if (paint) c.fillText(word, x, y); c.shadowBlur = 0;
   }
   if (o.seen && o.rating) {
     y += 84;
-    for (let i = 0; i < 5; i++) { star(c, 540 + (i - 2) * 78, y, 30); if (i < o.rating) { c.fillStyle = '#ecd08a'; c.fill(); } else { c.strokeStyle = 'rgba(236,208,138,.45)'; c.lineWidth = 3; c.stroke(); } }
+    if (paint) for (let i = 0; i < 5; i++) { star(c, x + (i - 2) * 78, y, 30); if (i < o.rating) { c.fillStyle = '#ecd08a'; c.fill(); } else { c.strokeStyle = 'rgba(236,208,138,.45)'; c.lineWidth = 3; c.stroke(); } }
     y += 20;
   }
   if (o.line.trim()) {
     c.font = body(600)(42);
-    const lines = twoLines(o.line, (s) => c.measureText(s).width <= 860);
+    const lines = twoLines(o.line, (t) => c.measureText(t).width <= width - 70);
     c.fillStyle = '#f4f2ee'; y += 24;
-    for (const l of lines) { const s = fit(c, l, 880, 42, body(600)); c.font = body(600)(s); y += 52; c.fillText(l, 540, y); }
+    for (const l of lines) { const s = fit(c, l, width - 50, 42, body(600)); c.font = body(600)(s); y += 52; if (paint) c.fillText(l, x, y); }
   }
-  if (o.name.trim()) { const s = fit(c, o.name, 800, 58, display(800)); c.font = display(800)(s); c.fillStyle = '#4fdc8c'; c.fillText(o.name.trim(), 540, y + 76); }
-  footer(c, site, 'Unofficial fan poster');
+  if (o.name.trim()) { const s = fit(c, o.name, Math.min(800, width - 80), 58, display(800)); c.font = display(800)(s); c.fillStyle = '#4fdc8c'; y += 76; if (paint) c.fillText(o.name.trim(), x, y); }
+  return y;
+}
+
+/**
+ * Portrait is 9:16, for stories: words stay out of the top 250 and bottom 250 pixels, where story apps put their own controls.
+ * Landscape is 16:9: the picture sits on the right and the words on the left.
+ */
+export function drawWatched(c: Ctx, o: WatchedPoster, site: string) {
+  const { w, h } = sizeOf(o.format), wide = o.format === 'wide';
+  c.fillStyle = '#040806'; c.fillRect(0, 0, w, h);
+  painters[o.design](c, wide ? { w, h, fx: 1400, fy: 540, s: 0.8 } : { w, h, fx: 540, fy: 460, s: 1 });
+  if (!wide) { shade(c, '4,8,6'); words(c, o, 540, 930, 826, 92, true); footer(c, site, 'Unofficial fan poster'); return; }
+  const g = c.createLinearGradient(0, 0, 1250, 0);
+  g.addColorStop(0, 'rgba(4,8,6,.97)'); g.addColorStop(0.62, 'rgba(4,8,6,.85)'); g.addColorStop(1, 'rgba(4,8,6,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 1250, h);
+  // Measure first, so the words can be centred in the space above the footer.
+  const head = 70, end = words(c, o, 560, 860, 0, head, false), top = -head * 0.74;
+  words(c, o, 560, 860, Math.round(500 - (end + top) / 2), head, true);
+  footer(c, site, 'Unofficial fan poster', 560, 990);
 }
 
 export function drawScore(c: Ctx, o: { score: number; total: number; rank: string }, site: string) {
