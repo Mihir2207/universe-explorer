@@ -39,6 +39,10 @@ const known = new Set(routes.map((r) => r.split('?')[0]));
 check('every internal link leads to a known route', [...links].every((l) => known.has(l.split('?')[0])), [...links].filter((l) => !known.has(l.split('?')[0])).join(', '));
 await page.goto(`${base}/nope`); check('unknown address shows the 404 page', await seen(page.getByText('This branch was pruned')));
 
+// home year ranges open the timeline for those years
+await page.goto(`${base}/`); await page.getByRole('link', { name: 'Titles released 2008–2012' }).click();
+check('year range opens filtered timeline', await seen(page.getByText(/^6 of \d+ titles, released 2008–2012$/)) && (await page.locator('article h3').last().innerText()) === 'The Avengers', page.url());
+
 // timeline
 await page.goto(`${base}/timeline`);
 const first = () => page.locator('article h3').first().innerText();

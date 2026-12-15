@@ -10,15 +10,9 @@ import { characters } from '../data/characters';
 import { edges } from '../lib/library';
 import { stones } from '../data/entities';
 import { useTitle } from '../lib/hooks';
+import { eras, inYears, yearsParam } from '../data/eras';
 
 const featured = ['iron-man', 'the-avengers', 'avengers-endgame', 'loki-season-2', 'fantastic-four-first-steps'];
-const eras = [
-  { years: '2008–2012', title: 'One hero, then six', id: 'iron-man', text: 'An inventor goes public with his secret. Over four years other heroes appear one at a time, until an invasion forces them into the same street.' },
-  { years: '2013–2016', title: 'Cracks in the team', id: 'captain-america-civil-war', text: 'The world grows to include the stars and magic. On Earth, good intentions create Ultron, and the argument about who should be in charge splits the Avengers.' },
-  { years: '2017–2019', title: 'Everything is lost, and won back', id: 'avengers-infinity-war', text: 'Thanos collects six stones and erases half of all life. Five years later the survivors travel through their own history to undo it.' },
-  { years: '2021–2023', title: 'The multiverse opens', id: 'loki-season-1', text: 'One mistake during that journey frees a Loki who should have died. His story ends with countless universes, and nobody minding the borders.' },
-  { years: '2024–2026', title: 'The worlds draw closer', id: 'deadpool-and-wolverine', text: 'Visitors cross over. Two teams call themselves Avengers. A family from another Earth arrives, with a man in a metal mask not far behind.' },
-];
 const moments = [
   { id: 'battle-of-new-york', img: 'the-avengers' }, { id: 'the-snap', img: 'avengers-infinity-war' }, { id: 'time-heist', img: 'avengers-endgame' }, { id: 'nexus-event', img: 'loki-season-1' },
 ];
@@ -55,11 +49,11 @@ export default function Home() {
           {eras.map((e) => (
             <li key={e.years} className="relative pb-12 pl-7 last:pb-0 md:pl-10">
               <span aria-hidden className="absolute -left-[5px] top-2.5 size-[9px] rounded-full bg-red shadow-[0_0_14px_2px_var(--color-red)]" />
-              <p className="mb-1 tabular-nums text-gold-light md:absolute md:right-full md:top-1 md:mr-8 md:whitespace-nowrap">{e.years}</p>
+              <Link to={`/timeline?years=${yearsParam(e.years)}`} aria-label={`Titles released ${e.years}`} className="mb-1 inline-flex min-h-8 items-center tabular-nums text-gold-light underline decoration-gold/40 underline-offset-4 transition hover:text-fg hover:decoration-gold md:absolute md:right-full md:top-0 md:mr-8 md:whitespace-nowrap">{e.years}</Link>
               <Reveal>
                 <h3 className="text-3xl">{e.title}</h3>
                 <p className="mt-2 max-w-2xl text-mute">{e.text}</p>
-                <Link to={`/title/${e.id}`} className="mt-3 inline-flex items-center gap-1.5 py-1 font-medium hover:text-gold-light">{projectById.get(e.id)!.title} <ArrowRight size={16} /></Link>
+                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1"><Link to={`/title/${e.id}`} className="inline-flex items-center gap-1.5 py-1 font-medium hover:text-gold-light">{projectById.get(e.id)!.title} <ArrowRight size={16} /></Link><Link to={`/timeline?years=${yearsParam(e.years)}`} className="inline-flex items-center gap-1.5 py-1 text-mute hover:text-gold-light">All {inYears(e.years).length} titles from {e.years} <ArrowRight size={16} /></Link></div>
               </Reveal>
             </li>
           ))}

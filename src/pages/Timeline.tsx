@@ -7,6 +7,7 @@ import { characters } from '../data/characters';
 import type { Project } from '../data/types';
 import { influences, typeLabel } from '../lib/library';
 import { useFilters, useTitle } from '../lib/hooks';
+import { eras, parseYears, releasedIn, yearsParam } from '../data/eras';
 import { Poster } from '../components/Art';
 import { CanonTag, Chip, Empty, PageHead, RefLink, Select, TrackButtons, fmtDate } from '../components/ui';
 
@@ -63,17 +64,23 @@ function Entry({ p, mode, index }: { p: Project; mode: string; index: number }) 
   );
 }
 
-const defaults = { order: 'release', saga: 'all', phase: 'all', type: 'all', who: 'all', mv: '', canon: 'all', dir: 'asc' };
+const yearOptions = (current: string): [string, string][] => {
+  const list: [string, string][] = [['all', 'Any year'], ...[...eras.map((e) => e.years), '2027–2028'].map((y): [string, string] => [yearsParam(y), y])];
+  return current && !list.some(([v]) => v === current) ? [...list, [current, current.replace('-', '–')]] : list;
+};
+
+const defaults = { order: 'release', saga: 'all', phase: 'all', type: 'all', who: 'all', mv: '', canon: 'all', dir: 'asc', years: 'all' };
 
 export default function Timeline() {
   useTitle('Timeline');
   const { values: f, set, reset, dirty } = useFilters(defaults);
+  const range = f.years === 'all' ? null : parseYears(f.years);
   const list = useMemo(() => {
     const l = ordered[f.order === 'chrono' ? 'chrono' : 'release'].filter((p) =>
       (f.saga === 'all' || p.saga === f.saga) && (f.phase === 'all' || String(p.phase) === f.phase) &&
-      (f.type === 'all' || (f.type === 'series' ? p.type !== 'movie' : p.type === f.type)) && (f.who === 'all' || inCast(p, f.who)) && (!f.mv || p.multiverse) && (f.canon === 'all' || p.canon === f.canon));
+      (f.type === 'all' || (f.type === 'series' ? p.type !== 'movie' : p.type === f.type)) && (f.who === 'all' || inCast(p, f.who)) && (!f.mv || p.multiverse) && (f.canon === 'all' || p.canon === f.canon) && (!range || releasedIn(p.release, range)));
     return f.dir === 'desc' ? l.reverse() : l;
-  }, [f.order, f.saga, f.phase, f.type, f.who, f.mv, f.canon, f.dir]);
+  }, [f.order, f.saga, f.phase, f.type, f.who, f.mv, f.canon, f.dir, range?.[0], range?.[1]]); // eslint-disable-line
 
   const groups: { label: string; items: Project[] }[] = [];
   for (const p of list) {
@@ -92,9 +99,10 @@ export default function Timeline() {
         <div role="group" aria-label="Timeline order" className="inline-grid grid-cols-2 rounded-lg border border-line bg-panel p-1">
           {[['release', 'Release order'], ['chrono', 'Story order']].map(([v, l]) => <button key={v} type="button" aria-pressed={f.order === v} onClick={() => set({ order: v })} className="relative min-h-11 px-4 font-semibold sm:px-6">{f.order === v && <motion.span layoutId="order" className="absolute inset-0 rounded-md bg-red" transition={{ type: 'spring', bounce: 0.15, duration: 0.45 }} />}<span className={`relative ${f.order === v ? 'text-white' : 'text-mute'}`}>{l}</span></button>)}
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
           <Select label="Format" value={f.type} onChange={(type) => set({ type })} options={[['all', 'Everything'], ['movie', 'Films'], ['series', 'Series and specials']]} />
           <Select label="Saga" value={f.saga} onChange={(saga) => set({ saga })} options={[['all', 'All sagas'], ['infinity', 'Infinity Saga'], ['multiverse', 'Multiverse Saga'], ['mutant', 'Mutant Saga'], ['legacy', 'Outside the phases']]} />
+          <Select label="Released" value={f.years} onChange={(years) => set({ years })} options={yearOptions(range ? f.years : '')} />
           <Select label="Phase" value={f.phase} onChange={(phase) => set({ phase })} options={[['all', 'All phases'], ...[1, 2, 3, 4, 5, 6, 7].map((n): [string, string] => [String(n), `Phase ${n}`])]} />
           <Select label="Character" value={f.who} onChange={(who) => set({ who })} options={charOptions} />
           <Select label="Continuity" value={f.canon} onChange={(canon) => set({ canon })} options={[['all', 'All'], ['core', 'Main continuity'], ['alt', 'Another universe'], ['disputed', 'Disputed canon']]} />
@@ -102,7 +110,7 @@ export default function Timeline() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Chip active={!!f.mv} onClick={() => set({ mv: f.mv ? '' : '1' })}>Multiverse stories only</Chip>
-          <p aria-live="polite" className="text-sm text-mute">{list.length} of {projects.length} titles</p>
+          <p aria-live="polite" className="text-sm text-mute">{list.length} of {projects.length} titles{range ? `, released ${range[0] === range[1] ? range[0] : `${range[0]}–${range[1]}`}` : ''}</p>
           {dirty && <button type="button" onClick={reset} className="min-h-10 px-2 text-sm font-medium underline underline-offset-4">Clear filters</button>}
         </div>
         <div className="mt-10">
