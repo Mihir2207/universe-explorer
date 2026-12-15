@@ -4,7 +4,7 @@ import { PALETTES, type Palette } from './palettes';
 type Ctx = CanvasRenderingContext2D;
 export const STORY = { w: 1080, h: 1920 };
 export const WIDE = { w: 1920, h: 1080 };
-export const designs = [['mask', 'The Mask'], ['collision', 'Collision'], ['incursion', 'Incursion'], ['portal', 'Portal'], ['shattered', 'Shattered'], ['cosmos', 'Cosmos']] as const;
+export const designs = [['eclipse', 'Eclipse'], ['collision', 'Collision'], ['incursion', 'Incursion'], ['portal', 'Portal'], ['shattered', 'Shattered'], ['cosmos', 'Cosmos']] as const;
 export const formats = [['story', 'Portrait (9:16)'], ['wide', 'Landscape (16:9)']] as const;
 export type Format = (typeof formats)[number][0];
 export type Design = (typeof designs)[number][0];
@@ -80,42 +80,40 @@ function paintIncursion(c: Ctx, a: Art) {
   glow(c, fx, fy, 420 * s, [[0, 'rgba(222,255,234,.75)'], [0.2, 'rgba(48,200,112,.32)'], [1, 'rgba(0,0,0,0)']]); c.restore();
 }
 
-/** An iron mask under a hood, with glowing eyes. Drawn from simple shapes, not traced from any film image. */
-function paintMask(c: Ctx, { fx, fy, s }: Art) {
+/** A dark world in front of a green sun: a corona of streamers and one blinding point on the rim. */
+function paintEclipse(c: Ctx, a: Art) {
+  const { fx, fy, s } = a, R = 250 * s, rnd = random(61), flare = -0.72;
+  stars(c, a, 13, 160);
   c.save(); c.globalCompositeOperation = 'lighter';
-  glow(c, fx, fy - 40 * s, 700 * s, [[0, 'rgba(48,200,112,.42)'], [0.45, 'rgba(16,110,60,.16)'], [1, 'rgba(0,0,0,0)']]);
-  c.restore();
-  c.save(); c.translate(fx, fy); c.scale(s, s);
-  // Hood
-  const hood = c.createLinearGradient(0, -420, 0, 900); hood.addColorStop(0, '#12402a'); hood.addColorStop(0.5, '#061a10'); hood.addColorStop(1, '#020805');
-  c.beginPath(); c.moveTo(-620, 1700); c.bezierCurveTo(-560, 600, -340, 520, -330, 300); c.bezierCurveTo(-360, 40, -300, -400, 0, -410); c.bezierCurveTo(300, -400, 360, 40, 330, 300); c.bezierCurveTo(340, 520, 560, 600, 620, 1700); c.closePath();
-  c.fillStyle = hood; c.shadowColor = 'rgba(80,230,140,.7)'; c.shadowBlur = 60; c.fill(); c.shadowBlur = 0;
-  c.strokeStyle = 'rgba(120,240,170,.35)'; c.lineWidth = 3; c.stroke();
-  c.fillStyle = '#010302'; c.beginPath(); c.ellipse(0, 10, 225, 300, 0, 0, 7); c.fill();
-  // Face plate
-  const face = () => { c.beginPath(); c.moveTo(-190, -120); c.quadraticCurveTo(-190, -265, 0, -265); c.quadraticCurveTo(190, -265, 190, -120); c.lineTo(185, 40); c.quadraticCurveTo(180, 160, 120, 215); c.quadraticCurveTo(70, 262, 0, 262); c.quadraticCurveTo(-70, 262, -120, 215); c.quadraticCurveTo(-180, 160, -185, 40); c.closePath(); };
-  const metal = c.createLinearGradient(-190, -265, 190, 262); metal.addColorStop(0, '#e6ece8'); metal.addColorStop(0.35, '#9aa59f'); metal.addColorStop(0.7, '#4d5752'); metal.addColorStop(1, '#1b211e');
-  face(); c.fillStyle = metal; c.fill();
-  c.save(); face(); c.clip();
-  const sheen = c.createLinearGradient(-190, 0, 190, 0); sheen.addColorStop(0, 'rgba(0,0,0,.35)'); sheen.addColorStop(0.45, 'rgba(255,255,255,.12)'); sheen.addColorStop(0.55, 'rgba(0,0,0,.08)'); sheen.addColorStop(1, 'rgba(0,0,0,.45)');
-  c.fillStyle = sheen; c.fillRect(-200, -270, 400, 540);
-  c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -265); c.lineTo(0, -60); c.stroke();
-  c.beginPath(); c.moveTo(-190, -95); c.quadraticCurveTo(0, -70, 190, -95); c.stroke();
-  c.beginPath(); c.moveTo(-25, -30); c.lineTo(0, 90); c.lineTo(25, -30); c.stroke();
-  c.restore();
-  face(); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 2; c.stroke();
-  // Eyes
-  for (const side of [-1, 1]) {
-    c.beginPath(); c.moveTo(side * 38, -42); c.lineTo(side * 152, -62); c.lineTo(side * 146, -24); c.lineTo(side * 44, -14); c.closePath();
-    c.fillStyle = '#000'; c.fill();
-    c.save(); c.shadowColor = 'rgba(90,255,150,1)'; c.shadowBlur = 50; c.fillStyle = 'rgba(140,255,185,.95)'; c.scale(1, 0.55); c.beginPath(); c.ellipse(side * 95, -66, 46, 12, 0, 0, 7); c.fill(); c.restore();
+  glow(c, fx, fy, R * 3.4, [[0, 'rgba(48,200,112,.5)'], [0.3, 'rgba(48,200,112,.22)'], [0.6, 'rgba(16,110,60,.08)'], [1, 'rgba(0,0,0,0)']]);
+  // Corona streamers, longest along a slanted axis, like a real eclipse.
+  for (let i = 0; i < 260; i++) {
+    const t = rnd() * 6.283, axis = Math.pow(Math.abs(Math.cos(t - 0.5)), 3), len = R * (0.15 + rnd() * 0.5 + axis * rnd() * 1.6), bend = (rnd() - 0.5) * 0.25;
+    const x0 = fx + Math.cos(t) * R * 0.98, y0 = fy + Math.sin(t) * R * 0.98, x1 = fx + Math.cos(t + bend) * (R + len), y1 = fy + Math.sin(t + bend) * (R + len);
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, `rgba(${rnd() < 0.3 ? '255,255,255' : '170,255,205'},${0.18 + rnd() * 0.3})`); g.addColorStop(1, 'rgba(48,200,112,0)');
+    c.strokeStyle = g; c.lineWidth = (0.6 + rnd() * 2.2) * s;
+    c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(fx + Math.cos(t) * (R + len * 0.5), fy + Math.sin(t) * (R + len * 0.5), x1, y1); c.stroke();
   }
-  // Mouth grille
-  c.fillStyle = '#060908'; c.beginPath(); c.roundRect(-82, 128, 164, 74, 10); c.fill();
-  c.strokeStyle = 'rgba(150,165,158,.7)'; c.lineWidth = 4;
-  for (let i = 0; i < 5; i++) { const y = 140 + i * 13; c.beginPath(); c.moveTo(-72, y); c.lineTo(72, y); c.stroke(); }
-  c.fillStyle = 'rgba(30,36,33,.9)';
-  for (const [x, y] of [[-160, -150], [160, -150], [-165, 60], [165, 60], [-110, 200], [110, 200]]) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); }
+  glow(c, fx, fy, R * 1.45, [[0.6, 'rgba(0,0,0,0)'], [0.69, 'rgba(230,255,240,.95)'], [0.74, 'rgba(120,255,170,.5)'], [1, 'rgba(0,0,0,0)']]);
+  c.restore();
+  // The world in front
+  const disc = c.createRadialGradient(fx - R * 0.3, fy - R * 0.3, 0, fx, fy, R);
+  disc.addColorStop(0, '#07130d'); disc.addColorStop(1, '#010302');
+  c.fillStyle = disc; c.beginPath(); c.arc(fx, fy, R, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(200,255,222,.55)'; c.lineWidth = 2 * s; c.stroke();
+  // The diamond ring: one point of sunlight breaking past the edge, with a lens streak.
+  const dx = fx + Math.cos(flare) * R, dy = fy + Math.sin(flare) * R;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  glow(c, dx, dy, 150 * s, [[0, 'rgba(255,255,255,1)'], [0.12, 'rgba(230,255,240,.9)'], [0.4, 'rgba(120,255,170,.3)'], [1, 'rgba(0,0,0,0)']]);
+  c.translate(dx, dy); c.scale(1, 0.035);
+  glow(c, 0, 0, 900 * s, [[0, 'rgba(255,255,255,.95)'], [0.2, 'rgba(170,255,205,.5)'], [1, 'rgba(0,0,0,0)']]);
+  c.restore();
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const [k, r, al] of [[0.55, 26, 0.18], [1.25, 14, 0.22], [1.7, 40, 0.1]] as const) {
+    const x = dx + (fx - dx) * k * 2, y = dy + (fy - dy) * k * 2;
+    glow(c, x, y, r * s, [[0, `rgba(170,255,205,${al})`], [0.7, `rgba(48,200,112,${al * 0.6})`], [1, 'rgba(0,0,0,0)']]);
+  }
   c.restore();
 }
 
@@ -184,7 +182,7 @@ function paintCosmos(c: Ctx, a: Art) {
   c.restore();
 }
 
-const painters: Record<Design, (c: Ctx, a: Art) => void> = { mask: paintMask, collision: paintCollision, incursion: paintIncursion, portal: paintPortal, shattered: paintShattered, cosmos: paintCosmos };
+const painters: Record<Design, (c: Ctx, a: Art) => void> = { eclipse: paintEclipse, collision: paintCollision, incursion: paintIncursion, portal: paintPortal, shattered: paintShattered, cosmos: paintCosmos };
 
 /** Largest font size at which the text fits, up to a limit. */
 function fit(c: Ctx, text: string, width: number, max: number, font: (s: number) => string) {

@@ -7,7 +7,7 @@ import { Chip } from './ui';
 const field = 'mt-1.5 min-h-11 w-full rounded-md border border-line bg-panel px-3 text-fg';
 
 export function PosterMaker() {
-  const [seen, setSeen] = useState(true), [design, setDesign] = useState<Design>('mask'), [format, setFormat] = useState<Format>('story');
+  const [seen, setSeen] = useState(true), [design, setDesign] = useState<Design>('eclipse'), [format, setFormat] = useState<Format>('story');
   const [rating, setRating] = useState(0), [name, setName] = useState(''), [line, setLine] = useState('');
   const draw = useCallback((c: CanvasRenderingContext2D) => drawWatched(c, { design, format, seen, name, line, rating }, siteName()), [design, format, seen, name, line, rating]);
   return (

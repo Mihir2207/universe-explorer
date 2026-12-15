@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { StrandField } from '../components/StrandField';
+import { IncursionField } from '../components/IncursionField';
 import { StoneOrbit } from '../components/StoneOrbit';
 import { ProjectCard, Reveal, Section, buttonClass } from '../components/ui';
 import { Countdown } from '../components/Countdown';
@@ -111,7 +111,7 @@ export default function Home() {
       </section>
 
       <section className="relative mt-8 overflow-hidden border-y border-line py-20 sm:py-28">
-        <StrandField focus={{ x: 0.84, y: 0.5 }} density={0.6} className="opacity-70" />
+        <IncursionField focus={{ x: 0.7, y: 0.5 }} className="opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
         <div className="wrap relative">
           <h2 className="max-w-2xl text-5xl sm:text-7xl">Avengers: Doomsday opens in the US on December 18</h2>
