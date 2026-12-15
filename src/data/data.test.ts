@@ -66,9 +66,9 @@ describe('library', () => {
   it('gives every edge two real ends and a reason', () => {
     for (const e of edges) expect(refByKey.has(e.source) && refByKey.has(e.target) && e.why.length > 3).toBe(true);
   });
-  // X-Men '97 is set in its own universe, and no story link has been announced for Ghost Rider yet.
+  // X-Men '97 is set in its own universe, so it has no story links by design.
   it('leaves nothing but known loners unconnected', () => {
-    expect(allRefs.filter((r) => neighbours(nodeKey(r)).length === 0).map((r) => r.id)).toEqual(['ghost-rider-2028', 'x-men-97']);
+    expect(allRefs.filter((r) => neighbours(nodeKey(r)).length === 0).map((r) => r.id)).toEqual(['x-men-97']);
   });
   it('finds things by name, alias, accent-free spelling and concept', () => {
     expect(search('iron man')[0].id).toMatch(/iron-man|tony-stark/);

@@ -47,7 +47,7 @@ export interface Character {
   name: string;
   alias: string;
   actor: string;
-  group: 'Avengers' | 'Cosmic' | 'Mystic' | 'Street' | 'Multiverse' | 'Wakanda & Talokan' | 'New Avengers' | 'Villains' | 'Allies';
+  group: 'Avengers' | 'Cosmic' | 'Mystic' | 'Street' | 'Multiverse' | 'Wakanda & Talokan' | 'New Avengers' | 'Mutants' | 'Villains' | 'Allies';
   villain?: boolean;
   universe: string;
   first: string;

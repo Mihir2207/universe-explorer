@@ -3,7 +3,7 @@ import { characters } from '../data/characters';
 import { useFilters, useTitle } from '../lib/hooks';
 import { CharacterCard, Chip, Empty, PageHead, characterGrid } from '../components/ui';
 
-const groups = ['Avengers', 'New Avengers', 'Cosmic', 'Mystic', 'Multiverse', 'Wakanda & Talokan', 'Street', 'Allies', 'Villains'];
+const groups = ['Avengers', 'New Avengers', 'Cosmic', 'Mystic', 'Multiverse', 'Mutants', 'Wakanda & Talokan', 'Street', 'Allies', 'Villains'];
 export default function Characters() {
   useTitle('Characters');
   const { values: f, set, reset } = useFilters({ group: 'all', q: '' });

@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { Waypoints } from 'lucide-react';
 import { characterById } from '../data/characters';
+import { projectById } from '../data/projects';
 import { appearances } from '../lib/library';
 import { useTitle } from '../lib/hooks';
 import { Portrait } from '../components/Art';
@@ -36,7 +37,7 @@ export default function Character() {
         <dl className="h-fit space-y-6 rounded-xl border border-line bg-panel p-6 text-sm">
           <div><dt className="text-mute">Played by</dt><dd className="mt-1 text-base font-medium">{c.actor}</dd></div>
           <div><dt className="text-mute">Home universe</dt><dd className="mt-1 text-base font-medium">{c.universe}</dd></div>
-          <div><dt className="text-mute">First seen in</dt><dd className="mt-1 text-base"><RefLink id={c.first} /></dd></div>
+          <div><dt className="text-mute">{projectById.get(c.first)?.upcoming ? 'Debuts in' : 'First seen in'}</dt><dd className="mt-1 text-base"><RefLink id={c.first} /></dd></div>
           <div><dt className="text-mute">Powers and abilities</dt><dd><ul className="mt-1 space-y-1.5 text-base">{c.powers.map((x) => <li key={x}>{x}</li>)}</ul></dd></div>
           {c.battles.length > 0 && <div><dt className="text-mute">Major battles</dt><dd><ul className="mt-1 space-y-1.5 text-base">{c.battles.map((x) => <li key={x}>{x}</li>)}</ul></dd></div>}
         </dl>
