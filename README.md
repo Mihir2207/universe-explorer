@@ -1,6 +1,6 @@
 # MCU Universe Explorer
 
-An unofficial, interactive guide to the Marvel Cinematic Universe, from *Iron Man* (2008) to the week *Avengers: Doomsday* opens. It covers 73 titles, 103 characters, and the stones, organizations, events and universes that link them. Every connection has a written reason.
+An unofficial, interactive guide to the Marvel Cinematic Universe, from *Iron Man* (2008) to *Avengers: Doomsday* (2026) and what Marvel has announced after it. It covers 73 titles, 103 characters, and the stones, organizations, events and universes that link them. Every connection has a written reason.
 
 React 19, TypeScript, Vite, Tailwind CSS 4, Motion, React Router, d3-force and Lucide.
 
@@ -59,7 +59,7 @@ scripts/smoke.mjs   Browser test
 
 **Add a title:** add an object to the right file in `src/data/projects/`. Routes, timeline, search, map and forward links follow from it. `prev` holds the earlier titles it depends on and why. "What it leads to" is derived, so never write it twice. `npm test` fails on any broken reference.
 
-**After Doomsday opens:** fill in `avengers-doomsday` in `phase6.ts` and remove `upcoming`. Update `doomsday.ts`, including `asOf`, then the affected character `status` fields.
+**Keeping it current:** for each new release, fill in its entry in `src/data/projects/`, remove `upcoming`, and set `spoilers: true` for the first weeks so the story stays hidden. Put what the film shows for a character in its `after` option. Update `asOf` in `doomsday.ts` and `next.ts` whenever they change.
 
 **Link previews:** the text is in `src/lib/previews.ts`, along with `SITE`, the public address. Change `SITE` if you move to another domain. `node scripts/og.mjs` redraws the pictures.
 
@@ -83,6 +83,6 @@ scripts/smoke.mjs   Browser test
 - [ ] Map opens a node and lists reasons
 - [ ] Watched and saved titles survive a reload
 - [ ] Search opens with `/` and works with the keyboard
-- [ ] The Doomsday hub's "last checked" date is current
+- [ ] The Doomsday page's and What's next "last checked" date is current
 
 Not affiliated with or endorsed by Marvel, Disney or Sony. This product uses the TMDB API but is not endorsed or certified by TMDB.

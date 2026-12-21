@@ -6,11 +6,11 @@ import { SearchDialog } from './SearchDialog';
 
 export const nav: [to: string, label: string][] = [
   ['/', 'Home'], ['/timeline', 'Timeline'], ['/titles', 'Movies & Series'], ['/characters', 'Characters'], ['/map', 'Connection Map'],
-  ['/infinity-saga', 'Infinity Saga'], ['/multiverse-saga', 'Multiverse Saga'], ['/before-doomsday', 'Before Doomsday'], ['/watchlist', 'Watchlist'],
+  ['/infinity-saga', 'Infinity Saga'], ['/multiverse-saga', 'Multiverse Saga'], ['/guide/next', 'What’s next'], ['/watchlist', 'Watchlist'],
 ];
 const more: [string, string][] = [
-  ['/quiz', 'MCU quiz'], ['/guide/start', 'Where to start'], ['/guide/glossary', 'Glossary'], ['/guide/credits', 'Post-credit scenes'], ['/guide/easter-eggs', 'Easter eggs'], ['/guide/battles', 'Battles'],
-  ['/guide/avengers', 'Avengers teams'], ['/guide/organizations', 'Organizations'], ['/guide/universes', 'Universes'], ['/guide/next', 'After Secret Wars'], ['/guide/faq', 'Questions'],
+  ['/before-doomsday', 'Avengers: Doomsday'], ['/quiz', 'MCU quiz'], ['/guide/start', 'Where to start'], ['/guide/glossary', 'Glossary'], ['/guide/credits', 'Post-credit scenes'], ['/guide/easter-eggs', 'Easter eggs'], ['/guide/battles', 'Battles'],
+  ['/guide/avengers', 'Avengers teams'], ['/guide/organizations', 'Organizations'], ['/guide/universes', 'Universes'], ['/guide/faq', 'Questions'],
 ];
 
 export function Loading() {
@@ -67,7 +67,7 @@ export function Layout() {
           <Brand />
           <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
             {nav.map(([to, label]) => (
-              <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `relative whitespace-nowrap rounded px-2.5 py-2 text-sm font-medium transition ${isActive ? 'text-fg after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-red' : to === '/before-doomsday' ? 'text-gold-light hover:text-fg' : 'text-mute hover:text-fg'}`}>{label}</NavLink>
+              <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `relative whitespace-nowrap rounded px-2.5 py-2 text-sm font-medium transition ${isActive ? 'text-fg after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-red' : 'text-mute hover:text-fg'}`}>{label}</NavLink>
             ))}
           </nav>
           <div className="flex gap-1">

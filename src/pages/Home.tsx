@@ -4,9 +4,8 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { IncursionField } from '../components/IncursionField';
 import { StoneOrbit } from '../components/StoneOrbit';
-import { ProjectCard, Reveal, Section, buttonClass } from '../components/ui';
+import { ProjectCard, Reveal, Section, buttonClass, fmtDate } from '../components/ui';
 import { Countdown } from '../components/Countdown';
-import { releaseDate } from '../data/doomsday';
 import { projectById, projects } from '../data/projects';
 import { characters } from '../data/characters';
 import { edges } from '../lib/library';
@@ -19,7 +18,7 @@ const moments = [
   { id: 'battle-of-new-york', img: 'the-avengers' }, { id: 'the-snap', img: 'avengers-infinity-war' }, { id: 'time-heist', img: 'avengers-endgame' }, { id: 'nexus-event', img: 'loki-season-1' },
 ];
 
-const released = Date.now() >= new Date(releaseDate).getTime();
+const secretWars = projectById.get('avengers-secret-wars')!.release;
 
 export default function Home() {
   useTitle('The Marvel Cinematic Universe');
@@ -42,7 +41,7 @@ export default function Home() {
             <p className="mt-6 text-xl text-fg/85 sm:text-2xl">One Universe. Infinite Stories. Everything Connected.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/timeline" className={buttonClass.primary}>Explore the Universe <ArrowRight size={18} /></Link>
-              <Link to="/before-doomsday" className={buttonClass.gold}>Prepare for Doomsday</Link>
+              <Link to="/guide/start" className={buttonClass.gold}>Where to start</Link>
             </div>
           </motion.div>
         </motion.div>
@@ -117,15 +116,11 @@ export default function Home() {
         <IncursionField focus={{ x: 0.7, y: 0.5 }} className="opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
         <div className="wrap relative">
-          {released ? <>
-            <h2 className="max-w-2xl text-5xl sm:text-7xl">Avengers: Doomsday is in cinemas now</h2>
-            <p className="mt-6 max-w-xl text-xl text-fg/85">The biggest US opening weekend on record, an estimated $365 million. What to know, what happened, and a poster to share, with spoilers hidden until you ask.</p>
-            <Link to="/before-doomsday" className={`${buttonClass.primary} mt-9`}>Go to the Doomsday page</Link>
-          </> : <>
-            <h2 className="max-w-2xl text-5xl sm:text-7xl">Avengers: Doomsday opens in the US on December 18</h2>
-            <div className="mt-9"><Countdown /></div>
-            <Link to="/before-doomsday" className={`${buttonClass.primary} mt-9`}>What to know before you go</Link>
-          </>}
+          <p className="font-medium text-gold-light">Coming next</p>
+          <h2 className="mt-2 max-w-2xl text-5xl sm:text-7xl">Avengers: Secret Wars</h2>
+          <p className="mt-5 max-w-xl text-xl text-fg/85">The end of the Multiverse Saga, in US cinemas on {fmtDate(secretWars)}. Avengers: Doomsday is out now.</p>
+          <div className="mt-9"><Countdown to={`${secretWars}T00:00:00`} /></div>
+          <div className="mt-9 flex flex-wrap gap-3"><Link to="/guide/next" className={buttonClass.primary}>What’s next</Link><Link to="/before-doomsday" className={buttonClass.ghost}>Avengers: Doomsday, spoilers hidden</Link></div>
         </div>
       </section>
     </>

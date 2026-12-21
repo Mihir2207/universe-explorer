@@ -43,6 +43,10 @@ await page.goto(`${base}/nope`); check('unknown address shows the 404 page', awa
 await page.goto(`${base}/`); await page.getByRole('link', { name: 'Titles released 2008–2012' }).click();
 check('year range opens filtered timeline', await seen(page.getByText(/^6 of \d+ titles, released 2008–2012$/)) && (await page.locator('article h3').last().innerText()) === 'The Avengers', page.url());
 
+// the main menu leads to what comes next
+await page.goto(`${base}/`); await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'What’s next' }).click();
+check('what’s next opens with Secret Wars', await seen(page.getByRole('heading', { name: 'Avengers: Secret Wars', level: 3 })), page.url());
+
 // spoilers stay hidden until asked for
 await page.goto(`${base}/title/avengers-doomsday`); await page.getByRole('heading', { name: 'The story' }).waitFor();
 const hidden = !(await page.getByText('Doom kills him').count());
@@ -120,7 +124,7 @@ for (const [r, want] of [['/', 'og/home.jpg'], ['/before-doomsday', 'og/before-d
 const theme = () => page.evaluate(() => document.documentElement.dataset.theme ?? 'none');
 await page.goto(`${base}/before-doomsday`); await page.waitForSelector('h1'); const on = await theme();
 await page.getByRole('link', { name: 'Timeline', exact: true }).first().click(); await page.getByRole('heading', { level: 1, name: 'Timeline' }).waitFor(); await page.waitForTimeout(500);
-check('green theme applies only to Before Doomsday', on === 'doom' && (await theme()) === 'none', `${on}, then ${await theme()}`);
+check('green theme applies only to the Doomsday page', on === 'doom' && (await theme()) === 'none', `${on}, then ${await theme()}`);
 
 // small screens: nothing may overflow sideways, and the drawer must work
 for (const [w, h] of [[360, 760], [390, 844], [820, 1180], [1280, 800]]) {

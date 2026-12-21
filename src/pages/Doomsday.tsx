@@ -23,7 +23,7 @@ const Tag = ({ c }: { c: Claim }) => <span title={claimInfo[c].help} className={
 const teams: [string, string][] = [['all', 'Everyone'], ['Avengers', 'Avengers'], ['New Avengers', 'New Avengers'], ['Wakanda & Talokan', 'Wakanda and Talokan'], ['Earth-828', 'Earth-828'], ['Earth-10005', 'X-Men'], ['other', 'Others']];
 
 export default function Doomsday() {
-  useTitle('Before Doomsday');
+  useTitle('Avengers: Doomsday');
   useTheme('doom');
   const { watched } = useProgress(), [claim, setClaim] = useState<Claim | 'all'>('all'), [team, setTeam] = useState('all');
   const ess = tierList('essential'), left = ess.filter((p) => !watched.includes(p.id));
@@ -36,9 +36,10 @@ export default function Doomsday() {
         <IncursionField focus={{ x: 0.62, y: 0.36 }} />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
         <div className="wrap relative pb-14 pt-32">
-          <h1 className="text-[clamp(3.8rem,15vw,13rem)] doom-title font-[900] uppercase">Before Doomsday</h1>
+          <p className="font-display text-2xl font-bold uppercase tracking-wide text-fg/80 sm:text-3xl">Avengers:</p>
+          <h1 className="text-[clamp(3.8rem,15vw,13rem)] doom-title font-[900] uppercase"><span className="sr-only">Avengers: </span>Doomsday</h1>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-8"><p className="max-w-xl text-xl text-fg/85">Avengers: Doomsday is in cinemas. What to know before you go, and, once you have seen it, what happened. Spoilers stay hidden until you ask for them.</p><Countdown /></div>
-          <div className="mt-8 flex flex-wrap gap-3"><a href="#poster" className={buttonClass.primary}><ImagePlus size={18} />Make your poster</a><ShareLink path="before-doomsday" title="Before Doomsday" text="What to know about Avengers: Doomsday, with spoilers hidden">Share this page</ShareLink></div>
+          <div className="mt-8 flex flex-wrap gap-3"><a href="#poster" className={buttonClass.primary}><ImagePlus size={18} />Make your poster</a><ShareLink path="before-doomsday" title="Avengers: Doomsday" text="What to know about Avengers: Doomsday, with spoilers hidden">Share this page</ShareLink></div>
         </div>
       </section>
 

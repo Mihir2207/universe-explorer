@@ -16,7 +16,7 @@
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Doctor Doom's colors, worn by the whole site while the Before Doomsday page is open (see useTheme). */
+/* Doctor Doom's colors, worn by the whole site while the Avengers: Doomsday page is open (see useTheme). */
 :root[data-theme='doom'] {
   --color-ink: #050a07;
   --color-panel: #0c1510;

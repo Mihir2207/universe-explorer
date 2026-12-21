@@ -1,4 +1,4 @@
-/** Everything on the Before Doomsday hub. Update `asOf` whenever this file changes. */
+/** Everything on the Avengers: Doomsday page. Update `asOf` whenever this file changes. */
 export const asOf = '2026-12-21';
 export const releaseDate = '2026-12-18T00:00:00';
 

@@ -25,7 +25,7 @@ export const glossary: Term[] = [
 ];
 
 export const faqs: { q: string; a: string; see?: string[] }[] = [
-  { q: 'Do I need to watch everything before Doomsday?', a: 'No. The essential list in the Before Doomsday hub covers what the film is known to build on. Everything else adds depth.' },
+  { q: 'Do I need to watch everything before Doomsday?', a: 'No. The essential list on the Avengers: Doomsday page covers what the film is known to build on. Everything else adds depth.' },
   { q: 'Is Doctor Doom a version of Tony Stark?', a: 'Kevin Feige has said he is not a variant of Tony, although Robert Downey Jr. plays both. Doom comes from Earth-828.', see: ['doctor-doom'] },
   { q: 'Release order or chronological order?', a: 'Release order for a first viewing. Later films assume you know what audiences knew at the time, and chronological order spoils several reveals, starting with Captain Marvel.' },
   { q: 'Are the Netflix shows canon?', a: 'Yes. Marvel Studios has placed them on its official timeline, and Daredevil: Born Again continues their story directly.', see: ['daredevil-netflix'] },

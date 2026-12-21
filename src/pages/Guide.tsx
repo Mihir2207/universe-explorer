@@ -54,7 +54,7 @@ const sections: Record<string, [label: string, title: string, intro: string, bod
   avengers: ['Avengers teams', 'Every Avengers team', 'How the team began, broke up and became two.', () => <Teams />],
   organizations: ['Organizations', 'Organizations', 'Agencies, armies and secret societies.', () => <Entities items={orgs} />],
   universes: ['Universes', 'Alternate universes', 'The worlds that matter, and what makes each different.', () => <Entities items={universes} />],
-  next: ['After Secret Wars', 'After Secret Wars', 'What Marvel has announced for the next saga.', () => <WhatsNext />],
+  next: ['What’s next', 'What’s next', 'Avengers: Secret Wars, and what Marvel has announced after it.', () => <WhatsNext />],
   faq: ['Questions', 'Frequent questions', 'Short answers to what people ask most.', () => <Faq />],
 };
 export default function Guide() {

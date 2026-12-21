@@ -1,5 +1,5 @@
 /** What has been said about the MCU after Avengers: Secret Wars. Update `asOf` whenever this file changes. */
-export const asOf = '2026-12-15';
+export const asOf = '2026-12-21';
 export type Status = 'announced' | 'reported';
 export const statusInfo: Record<Status, { label: string; help: string }> = {
   announced: { label: 'Announced', help: 'Said publicly by Marvel Studios or the filmmakers.' },
