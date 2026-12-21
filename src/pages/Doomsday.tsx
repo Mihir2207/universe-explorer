@@ -8,7 +8,8 @@ import { PosterMaker } from '../components/PosterMaker';
 import { ShareLink } from '../components/Share';
 import { Poster } from '../components/Art';
 import { CharacterCard, Chip, Meter, RefRow, Reveal, Section, TrackButtons, buttonClass, characterGrid, fmtDate } from '../components/ui';
-import { asOf, claimInfo, facts, remember, sources, threads, type Claim } from '../data/doomsday';
+import { afterRelease, asOf, claimInfo, facts, nowShowing, remember, sources, threads, type Claim } from '../data/doomsday';
+import { Spoiler } from '../components/Spoiler';
 import { ordered, projectById } from '../data/projects';
 import { characterById } from '../data/characters';
 import type { Tier } from '../data/types';
@@ -36,12 +37,16 @@ export default function Doomsday() {
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/50 to-transparent" />
         <div className="wrap relative pb-14 pt-32">
           <h1 className="text-[clamp(3.8rem,15vw,13rem)] doom-title font-[900] uppercase">Before Doomsday</h1>
-          <div className="mt-8 flex flex-wrap items-end justify-between gap-8"><p className="max-w-xl text-xl text-fg/85">Everything worth knowing before Avengers: Doomsday, with official facts kept apart from guesses.</p><Countdown /></div>
-          <div className="mt-8 flex flex-wrap gap-3"><a href="#poster" className={buttonClass.primary}><ImagePlus size={18} />Make your poster</a><ShareLink path="before-doomsday" title="Before Doomsday" text="What to know and what to watch before Avengers: Doomsday">Share this page</ShareLink></div>
+          <div className="mt-8 flex flex-wrap items-end justify-between gap-8"><p className="max-w-xl text-xl text-fg/85">Avengers: Doomsday is in cinemas. What to know before you go, and, once you have seen it, what happened. Spoilers stay hidden until you ask for them.</p><Countdown /></div>
+          <div className="mt-8 flex flex-wrap gap-3"><a href="#poster" className={buttonClass.primary}><ImagePlus size={18} />Make your poster</a><ShareLink path="before-doomsday" title="Before Doomsday" text="What to know about Avengers: Doomsday, with spoilers hidden">Share this page</ShareLink></div>
         </div>
       </section>
 
-      <Section title="What is confirmed" intro={<p>Last checked {fmtDate(asOf)}. There are no leaks on this page.</p>}>
+      <Section title="Now in cinemas" intro={<p>No spoilers in this section. Last checked {fmtDate(asOf)}.</p>} action={<Link to="/title/avengers-doomsday" className={buttonClass.ghost}>The film’s page</Link>}>
+        <dl className="grid gap-x-12 gap-y-8 md:grid-cols-2">{nowShowing.map((f) => <div key={f.title}><dt className="font-display text-2xl font-bold">{f.title}</dt><dd className="mt-1.5 text-mute">{f.text}</dd></div>)}</dl>
+      </Section>
+
+      <Section title="What is confirmed" intro={<p>The facts as they stood before release. No spoilers.</p>}>
         <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
           <dl className="divide-y divide-line border-y border-line">{facts.map((f) => <div key={f.title} className="py-5"><dt className="font-display text-2xl font-bold">{f.title}</dt><dd className="mt-1.5 text-mute">{f.text}<RefRow ids={f.see} /></dd></div>)}</dl>
           <figure><CollideMap /><figcaption className="mt-2 text-center text-sm text-mute">The three universes named in the premise</figcaption></figure>
@@ -64,14 +69,20 @@ export default function Doomsday() {
         </div>
       </Section>
 
-      <Section title="Open stories" intro="Threads that other films and series have left hanging, and how sure anyone can be that they matter." action={<div role="group" aria-label="Filter by certainty" className="flex flex-wrap gap-2"><Chip active={claim === 'all'} onClick={() => setClaim('all')}>All</Chip>{(Object.keys(claimInfo) as Claim[]).map((c) => <Chip key={c} active={claim === c} onClick={() => setClaim(c)}>{claimInfo[c].label}</Chip>)}</div>}>
+      <Section title="Open stories" intro="Threads other films and series left hanging, as they stood before release. For what the film did with them, see the spoiler section below." action={<div role="group" aria-label="Filter by certainty" className="flex flex-wrap gap-2"><Chip active={claim === 'all'} onClick={() => setClaim('all')}>All</Chip>{(Object.keys(claimInfo) as Claim[]).map((c) => <Chip key={c} active={claim === c} onClick={() => setClaim(c)}>{claimInfo[c].label}</Chip>)}</div>}>
         <dl className="mb-8 grid gap-4 text-sm md:grid-cols-3">{(Object.keys(claimInfo) as Claim[]).map((c) => <div key={c}><dt><Tag c={c} /></dt><dd className="mt-1.5 text-mute">{claimInfo[c].help}</dd></div>)}</dl>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{threads.filter((t) => claim === 'all' || t.claim === claim).map((t) => <article key={t.title} className="rounded-lg border border-line bg-panel p-6"><Tag c={t.claim} /><h3 className="mt-3 text-2xl">{t.title}</h3><p className="mt-2 text-mute">{t.text}</p><RefRow ids={t.see} /></article>)}</div>
       </Section>
 
-      <Section title="Who is in it" intro="Announced cast, plus a few names credited by reliable reporting, which the film’s own page marks as reported. Other surprises are possible, and we do not guess at them." action={<Link to="/title/avengers-doomsday" className={buttonClass.ghost}>The film’s page</Link>}>
+      <Section title="Who is in it" intro="The cast announced before release. The film has surprise appearances too; those are only in the spoiler section." action={<Link to="/title/avengers-doomsday" className={buttonClass.ghost}>The film’s page</Link>}>
         <div className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 scrollbar-none">{teams.map(([v, l]) => <Chip key={v} active={team === v} onClick={() => setTeam(v)}>{l}</Chip>)}</div>
         <div className={characterGrid}>{cast.map((id) => <CharacterCard key={id} character={characterById.get(id)!} />)}</div>
+      </Section>
+
+      <Section id="after" title="After you have seen it" intro="Only what at least two of the spoiler sources below agree on. Where they differ, we say so.">
+        <Spoiler label="The ending, who dies and the last scene">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{afterRelease.map((t) => <article key={t.title} className="rounded-lg border border-line bg-panel p-6"><h3 className="text-2xl">{t.title}</h3><p className="mt-2 text-mute">{t.text}</p><RefRow ids={t.see} /></article>)}</div>
+        </Spoiler>
       </Section>
 
       <Section id="poster" title="Make your Doomsday poster" intro="A picture to tell everyone you have seen it: portrait (9:16) for stories and reels, or landscape (16:9) for posts and X.">

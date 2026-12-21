@@ -8,12 +8,13 @@ import { useTitle } from '../lib/hooks';
 import { Backdrop, Poster, Rating } from '../components/Art';
 import { CanonTag, RefLink, TrackButtons, buttonClass, fmtDate } from '../components/ui';
 import { sagaName } from './Timeline';
+import { Spoiler } from '../components/Spoiler';
 import NotFound from './NotFound';
 
 const toc = [['story', 'Story'], ['characters', 'Characters'], ['villains', 'Villains'], ['events', 'Events'], ['details', 'Details'], ['credits', 'Credits scenes'], ['connections', 'Connections'], ['remember', 'Remember']] as const;
 
-function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section id={id} className="border-t border-line py-9 first:border-0 first:pt-0"><h2 className="mb-5 text-3xl sm:text-4xl">{title}</h2>{children}</section>;
+function Block({ id, title, children, hide }: { id: string; title: string; children: ReactNode; hide?: boolean }) {
+  return <section id={id} className="border-t border-line py-9 first:border-0 first:pt-0"><h2 className="mb-5 text-3xl sm:text-4xl">{title}</h2>{hide ? <Spoiler>{children}</Spoiler> : children}</section>;
 }
 function People({ map }: { map: Record<string, string> }) {
   return (
@@ -55,14 +56,14 @@ export default function Title() {
         <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_15rem]">
           <div className="min-w-0 max-w-3xl">
             <Block id="overview" title="Why it matters"><p className="text-lg leading-relaxed">{p.overview}</p><p className="mt-3 text-sm text-mute"><Rating project={p} /></p></Block>
-            <Block id="story" title="The story">
+            <Block id="story" title="The story" hide={p.spoilers}>
               <ol className="space-y-6">{p.story.map((s, n) => <li key={n} className="grid grid-cols-[2.25rem_1fr] gap-3"><span aria-hidden className="font-display text-3xl font-extrabold leading-none text-red-text">{n + 1}</span><p className="leading-relaxed text-fg/90">{s}</p></li>)}</ol>
             </Block>
             <Block id="characters" title="Characters and what drives them"><People map={p.cast} /></Block>
             {hasVillains && <Block id="villains" title="Villains and what they want"><People map={p.villains} /></Block>}
-            <Block id="events" title="Key events and change"><Plain items={p.events} /><h3 className="mt-7 text-2xl">How the characters change</h3><p className="mt-2 text-fg/90">{p.growth}</p></Block>
-            <Block id="details" title="Details worth noticing"><h3 className="text-2xl">A line or image to remember</h3><p className="mb-6 mt-2 text-fg/90">{p.references}</p><h3 className="mb-3 text-2xl">Easter eggs</h3><Plain items={p.eggs} /></Block>
-            <Block id="credits" title="After the credits"><Plain items={p.credits} /></Block>
+            <Block id="events" title="Key events and change" hide={p.spoilers}><Plain items={p.events} /><h3 className="mt-7 text-2xl">How the characters change</h3><p className="mt-2 text-fg/90">{p.growth}</p></Block>
+            <Block id="details" title="Details worth noticing" hide={p.spoilers}><h3 className="text-2xl">A line or image to remember</h3><p className="mb-6 mt-2 text-fg/90">{p.references}</p><h3 className="mb-3 text-2xl">Easter eggs</h3><Plain items={p.eggs} /></Block>
+            <Block id="credits" title="After the credits" hide={p.spoilers}><Plain items={p.credits} /></Block>
             <Block id="connections" title="How it connects">
               {prev.length > 0 && <><h3 className="text-2xl">What led here</h3><ul className="mb-8 mt-3 space-y-4">{prev.map(([k, why]) => <li key={k}><RefLink id={k} /><p className="text-mute">{why}</p></li>)}</ul></>}
               <h3 className="text-2xl">What it leads to</h3><p className="mt-2 text-fg/90">{p.legacy}</p>

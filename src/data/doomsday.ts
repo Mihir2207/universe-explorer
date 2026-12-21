@@ -1,5 +1,5 @@
 /** Everything on the Before Doomsday hub. Update `asOf` whenever this file changes. */
-export const asOf = '2026-12-13';
+export const asOf = '2026-12-21';
 export const releaseDate = '2026-12-18T00:00:00';
 
 export type Claim = 'official' | 'interpretation' | 'theory';
@@ -10,11 +10,11 @@ export const claimInfo: Record<Claim, { label: string; help: string }> = {
 };
 
 export const facts: { claim: Claim; title: string; text: string; see?: string[] }[] = [
-  { claim: 'official', title: 'Release', text: 'In US cinemas December 18, 2026, with many other countries opening on December 16. The world premiere is December 14 in Los Angeles.' },
+  { claim: 'official', title: 'Release', text: 'Opened in US cinemas on December 18, 2026, and in many other countries on December 16. Rated PG-13. Rotten Tomatoes lists it at 2 hours 30 minutes; some listings give 165 minutes.' },
   { claim: 'official', title: 'Filmmakers', text: 'Directed by Anthony and Joe Russo, written by Stephen McFeely and Michael Waldron. It is the sequel to Endgame and the 39th MCU film.' },
   { claim: 'official', title: 'Premise', text: 'As the multiverse collapses, heroes from Earth-616, Earth-828 and Earth-10005 come together against Doctor Doom.', see: ['earth-616', 'earth-828', 'earth-10005'] },
   { claim: 'official', title: 'When it takes place', text: 'Fourteen months after the main events of Thunderbolts*.', see: ['thunderbolts'] },
-  { claim: 'official', title: 'Doom is not Tony Stark', text: 'Kevin Feige has said that Downey’s Doom is not a variant of Iron Man.', see: ['doctor-doom', 'tony-stark'] },
+  { claim: 'official', title: 'What Feige said about Doom', text: 'Before release, Kevin Feige said that Downey’s Doom is not a variant of Iron Man. What the film shows is in the spoiler section below.', see: ['doctor-doom', 'tony-stark'] },
   { claim: 'official', title: 'What comes next', text: 'Avengers: Secret Wars is scheduled for December 17, 2027.', see: ['avengers-secret-wars'] },
 ];
 
@@ -33,6 +33,25 @@ export const threads: { title: string; claim: Claim; text: string; see: string[]
   { title: 'The Spider-Man in space', claim: 'theory', text: 'Ned’s app detects a Spider-Man far from Earth. Some link it to Doomsday, some to Secret Wars and some to a separate animated film.', see: ['spider-man-brand-new-day'] },
 ];
 
+/** Since release. Box office figures are Disney's estimates, reported on December 20, 2026. */
+export const nowShowing: { title: string; text: string }[] = [
+  { title: 'A record opening', text: 'An estimated $365 million in the US over its first weekend, the biggest domestic opening ever, ahead of Spider-Man: Brand New Day’s $360 million earlier this year. Worldwide, an estimated $975 million, second only to Avengers: Endgame.' },
+  { title: 'Critics were harsh', text: 'About 40% on Rotten Tomatoes from more than 300 reviews, the lowest of any Marvel Studios film there and the first Avengers film rated “rotten”. The critics’ consensus praises Robert Downey Jr. as Doom but finds the film overcrowded.' },
+  { title: 'Audiences were kinder', text: 'An audience score of 83% on Rotten Tomatoes from more than 25,000 verified ratings. Opening-night audiences gave it a B CinemaScore, ending a 14-year run of A grades for Avengers films.' },
+  { title: 'Stay for the credits', text: 'There is at least one scene after the credits. Several outlets report that the last one plays only in Infinity Vision screenings, so check your screening if you want to see it.' },
+];
+
+/** Story beats stated by at least two of the outlets in `sources`. Hidden behind a spoiler warning. */
+export const afterRelease: { title: string; text: string; see: string[] }[] = [
+  { title: 'Doom wins', text: 'The heroes fail to stop the collision. Doom remakes what is left into one world, Battleworld, and rules it from a throne.', see: ['doctor-doom', 'avengers-secret-wars'] },
+  { title: 'Doom’s face', text: 'When Thor unmasks him, Doom has Tony Stark’s face. He says he has killed many Stark variants. Accounts describe them as sharing a face, not as the same person.', see: ['doctor-doom', 'tony-stark'] },
+  { title: 'Why he does it', text: 'His wife and child died in an accident he blames on Steve Rogers and Peggy Carter crossing into his universe.', see: ['steve-rogers', 'peggy-carter'] },
+  { title: 'Steve’s family', text: 'Steve and Peggy have a son, James. Doom uses him in his spell, and Steve ends the film fighting in Battleworld’s pits.', see: ['steve-rogers', 'avengers-endgame'] },
+  { title: 'Who dies', text: 'Thor, Loki, Scott Lang, Beast, Cyclops and Nightcrawler, and the Spider-Man played by Tobey Maguire, whose world is destroyed at the start. Mystique is presumed dead.', see: ['thor', 'loki', 'scott-lang', 'peter-parker-tobey'] },
+  { title: 'Not settled', text: 'Reports disagree about Professor X, Magneto, Gambit, Yelena, Namor, Shang-Chi, the Sentry and Mobius. We will update these when it is clearer.', see: ['charles-xavier', 'yelena-belova'] },
+  { title: 'The last scene', text: 'A Tony Stark variant crash-lands on Battleworld. After the credits, Red Hulks ride dinosaurs in a place that may be part of Battleworld.', see: ['avengers-secret-wars'] },
+];
+
 export const remember: { title: string; text: string; see: string[] }[] = [
   { title: 'Changing the past makes a branch', text: 'You cannot undo your own history. You create another version beside it.', see: ['avengers-endgame'] },
   { title: 'Crossing universes is dangerous', text: 'Enough interference causes an incursion, and universes collide.', see: ['doctor-strange-in-the-multiverse-of-madness'] },
@@ -47,6 +66,13 @@ export const remember: { title: string; text: string; see: string[] }[] = [
 ];
 
 export const sources = [
+  { label: 'Rotten Tomatoes: Avengers: Doomsday', url: 'https://www.rottentomatoes.com/m/avengers_doomsday' },
+  { label: 'Rotten Tomatoes: Weekend box office (December 20, 2026)', url: 'https://editorial.rottentomatoes.com/article/weekend-box-office-avengers-doomsday-week-1/' },
+  { label: 'ABC News: Avengers: Doomsday breaks box office records', url: 'https://abcnews.com/GMA/Culture/avengers-doomsday-breaks-box-office-records/story?id=139078702' },
+  { label: 'Collider: Avengers: Doomsday CinemaScore', url: 'https://collider.com/avengers-doomsday-cinemascore/' },
+  { label: 'Kotaku: Avengers: Doomsday spoilers (spoilers)', url: 'https://kotaku.com/avengers-doomsday-spoilers-deaths-doctor-doom-tony-stark-iron-man-variant-2001010457' },
+  { label: 'Looper: Avengers: Doomsday ending explained (spoilers)', url: 'https://www.looper.com/2348737/avengers-doomsday-ending-explained-doctor-doom-battleworld-tony-stark/' },
+  { label: 'Game Rant: Every death in Avengers: Doomsday (spoilers)', url: 'https://gamerant.com/avengers-doomsday-all-deaths/' },
   { label: 'Disney: official film page', url: 'https://movies.disney.com/avengers-doomsday' },
   { label: 'Wikipedia: Avengers: Doomsday', url: 'https://en.wikipedia.org/wiki/Avengers:_Doomsday' },
   { label: 'Wikipedia: MCU Phase Six', url: 'https://en.wikipedia.org/wiki/Marvel_Cinematic_Universe:_Phase_Six' },

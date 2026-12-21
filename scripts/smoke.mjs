@@ -43,6 +43,14 @@ await page.goto(`${base}/nope`); check('unknown address shows the 404 page', awa
 await page.goto(`${base}/`); await page.getByRole('link', { name: 'Titles released 2008–2012' }).click();
 check('year range opens filtered timeline', await seen(page.getByText(/^6 of \d+ titles, released 2008–2012$/)) && (await page.locator('article h3').last().innerText()) === 'The Avengers', page.url());
 
+// spoilers stay hidden until asked for
+await page.goto(`${base}/title/avengers-doomsday`); await page.getByRole('heading', { name: 'The story' }).waitFor();
+const hidden = !(await page.getByText('Doom kills him').count());
+await page.locator('#story').getByRole('button', { name: 'Show spoilers' }).click();
+check('film spoilers hidden until asked', hidden && await seen(page.getByText(/Doom kills him/)));
+await page.goto(`${base}/character/thor`); await page.getByRole('heading', { name: 'After Avengers: Doomsday' }).waitFor();
+check('character spoiler hidden', !(await page.getByText(/Killed by Doom/).count()));
+
 // timeline
 await page.goto(`${base}/timeline`);
 const first = () => page.locator('article h3').first().innerText();

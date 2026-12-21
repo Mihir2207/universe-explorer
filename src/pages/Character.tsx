@@ -7,6 +7,7 @@ import { useTitle } from '../lib/hooks';
 import { Portrait } from '../components/Art';
 import { ProjectCard, RefLink, Section, buttonClass, projectGrid } from '../components/ui';
 import { RelationDiagram, relStyle } from '../components/RelationDiagram';
+import { Spoiler } from '../components/Spoiler';
 import NotFound from './NotFound';
 
 export default function Character() {
@@ -33,6 +34,7 @@ export default function Character() {
           <section><h2 className="text-4xl">Origin</h2><p className="mt-4 text-lg leading-relaxed">{c.origin}</p></section>
           <section><h2 className="text-4xl">How they change</h2><ol className="mt-6 border-l border-line">{c.evolution.map((e, i) => <li key={e} className="relative pb-5 pl-7 last:pb-0"><span aria-hidden className="absolute -left-[4.5px] top-2 size-2 rounded-full" style={{ background: i === c.evolution.length - 1 ? '#ecd08a' : '#e62429' }} />{e}</li>)}</ol></section>
           <section className="rounded-xl border border-gold/40 bg-gold/5 p-6"><h2 className="text-3xl">Where they are now</h2><p className="mt-3 text-lg">{c.status}</p></section>
+          {c.afterDoomsday && <section><h2 className="text-3xl">After Avengers: Doomsday</h2><div className="mt-4"><Spoiler label="What the film shows for this character"><p className="text-lg leading-relaxed">{c.afterDoomsday}</p><p className="mt-3 text-sm text-mute">From reporting on the film since its release on December 18, 2026. Where accounts differ, we say so. <Link to="/before-doomsday#after" className="underline underline-offset-4">Sources</Link></p></Spoiler></div></section>}
         </div>
         <dl className="h-fit space-y-6 rounded-xl border border-line bg-panel p-6 text-sm">
           <div><dt className="text-mute">Played by</dt><dd className="mt-1 text-base font-medium">{c.actor}</dd></div>

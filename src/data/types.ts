@@ -11,6 +11,8 @@ export interface Project {
   animated?: boolean;
   release: string; // ISO date
   upcoming?: boolean;
+  /** Recently released: the story, events and credits are hidden until the visitor asks. */
+  spoilers?: boolean;
   phase: number | null; // null = produced outside the numbered phases
   saga: Saga;
   /** Human-readable in-universe date. */
@@ -61,6 +63,8 @@ export interface Character {
   /** Extra appearances not already listed in a project's cast. */
   also?: string[];
   inDoomsday?: boolean;
+  /** What Avengers: Doomsday shows for them. Hidden behind a spoiler warning. */
+  afterDoomsday?: string;
 }
 
 export type EntityKind = 'stone' | 'org' | 'event' | 'universe';
