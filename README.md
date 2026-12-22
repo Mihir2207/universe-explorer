@@ -59,7 +59,7 @@ scripts/smoke.mjs   Browser test
 
 **Add a title:** add an object to the right file in `src/data/projects/`. Routes, timeline, search, map and forward links follow from it. `prev` holds the earlier titles it depends on and why. "What it leads to" is derived, so never write it twice. `npm test` fails on any broken reference.
 
-**Keeping it current:** for each new release, fill in its entry in `src/data/projects/`, remove `upcoming`, and set `spoilers: true` for the first weeks so the story stays hidden. Put what the film shows for a character in its `after` option. Update `asOf` in `doomsday.ts` and `next.ts` whenever they change.
+**Keeping it current:** for each new release, fill in its entry in `src/data/projects/`, remove `upcoming`, and set `spoilers: true` for the first weeks so the story stays hidden. Put what the film shows for a character in its `after` option. Update `asOf` in `secretwars.ts` and `next.ts` whenever they change. The Road to Secret Wars page (`/secret-wars`) is the countdown hub until that film opens.
 
 **Link previews:** the text is in `src/lib/previews.ts`, along with `SITE`, the public address. Change `SITE` if you move to another domain. `node scripts/og.mjs` redraws the pictures.
 
@@ -72,7 +72,7 @@ scripts/smoke.mjs   Browser test
 - Text is original commentary. Nothing is quoted from scripts.
 - Facts about 2026 releases were checked on December 13, 2026, mostly against Wikipedia. Earlier titles were written from general knowledge and have not been individually fact-checked against a source.
 - In-universe dates are often not official. Uncertain ones are marked approximate.
-- Continuity is labeled main, another universe, or disputed. Doomsday claims are labeled official, interpretation or theory.
+- Continuity is labeled main, another universe, or disputed. Secret Wars claims are labeled official, reported, in the comics, or theory.
 
 ## Release checklist
 
@@ -83,6 +83,6 @@ scripts/smoke.mjs   Browser test
 - [ ] Map opens a node and lists reasons
 - [ ] Watched and saved titles survive a reload
 - [ ] Search opens with `/` and works with the keyboard
-- [ ] The Doomsday page's and What's next "last checked" date is current
+- [ ] The Secret Wars and What's next "last checked" dates are current
 
 Not affiliated with or endorsed by Marvel, Disney or Sony. This product uses the TMDB API but is not endorsed or certified by TMDB.

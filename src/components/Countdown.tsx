@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { releaseDate } from '../data/doomsday';
 
-/** Counts down to a US release. Defaults to Avengers: Doomsday. */
-export function Countdown({ to = releaseDate, done = 'Now in cinemas' }: { to?: string; done?: string }) {
+/** Counts down to a US release, given as a local date and time. */
+export function Countdown({ to, done = 'Now in cinemas' }: { to: string; done?: string }) {
   const target = new Date(to).getTime();
   const [now, setNow] = useState(Date.now);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);

@@ -3,7 +3,7 @@ import { projects, projectById, ordered } from './projects';
 import { characters, characterById } from './characters';
 import { entities } from './entities';
 import { glossary, faqs, starts, battles, rosters } from './guide';
-import * as dd from './doomsday';
+import * as sw from './secretwars';
 import { threads } from './threads';
 import { edges, refByKey, resolve, search, allRefs, neighbours, nodeKey } from '../lib/library';
 
@@ -34,11 +34,11 @@ describe('content integrity', () => {
     }
     expect(bad).toEqual([]);
   });
-  it('resolves entity, guide, doomsday and thread links', () => {
+  it('resolves entity, guide, Secret Wars and thread links', () => {
     const ids = [
       ...entities.flatMap((e) => Object.keys(e.links)), ...glossary.flatMap((g) => g.see ?? []), ...faqs.flatMap((f) => f.see ?? []),
       ...starts.flatMap((s) => s.ids), ...battles.map((b) => b.project), ...rosters.flatMap((r) => [r.project, ...r.members]),
-      ...dd.facts.flatMap((f) => f.see ?? []), ...dd.threads.flatMap((f) => f.see), ...dd.remember.flatMap((f) => f.see),
+      ...sw.known.flatMap((f) => f.see ?? []), ...sw.doomsdayEnding.flatMap((f) => f.see), ...sw.questions.flatMap((f) => f.see),
       ...threads.flatMap((t) => t.steps.map((s) => s.id)),
     ];
     expect(ids.filter((i) => !resolve(i))).toEqual([]);

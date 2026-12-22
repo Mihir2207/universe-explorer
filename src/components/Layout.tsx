@@ -5,11 +5,11 @@ import { Menu, Search, X } from 'lucide-react';
 import { SearchDialog } from './SearchDialog';
 
 export const nav: [to: string, label: string][] = [
-  ['/', 'Home'], ['/timeline', 'Timeline'], ['/titles', 'Movies & Series'], ['/characters', 'Characters'], ['/map', 'Connection Map'],
-  ['/infinity-saga', 'Infinity Saga'], ['/multiverse-saga', 'Multiverse Saga'], ['/guide/next', 'What’s next'], ['/watchlist', 'Watchlist'],
+  ['/', 'Home'], ['/timeline', 'Timeline'], ['/titles', 'Movies & Series'], ['/characters', 'Characters'], ['/map', 'Map'],
+  ['/infinity-saga', 'Infinity Saga'], ['/multiverse-saga', 'Multiverse Saga'], ['/secret-wars', 'Secret Wars'], ['/guide/next', 'What’s next'], ['/watchlist', 'Watchlist'],
 ];
 const more: [string, string][] = [
-  ['/before-doomsday', 'Avengers: Doomsday'], ['/quiz', 'MCU quiz'], ['/guide/start', 'Where to start'], ['/guide/glossary', 'Glossary'], ['/guide/credits', 'Post-credit scenes'], ['/guide/easter-eggs', 'Easter eggs'], ['/guide/battles', 'Battles'],
+  ['/quiz', 'MCU quiz'], ['/guide/start', 'Where to start'], ['/guide/glossary', 'Glossary'], ['/guide/credits', 'Post-credit scenes'], ['/guide/easter-eggs', 'Easter eggs'], ['/guide/battles', 'Battles'],
   ['/guide/avengers', 'Avengers teams'], ['/guide/organizations', 'Organizations'], ['/guide/universes', 'Universes'], ['/guide/faq', 'Questions'],
 ];
 
@@ -25,7 +25,7 @@ export function Loading() {
 
 const Brand = () => (
   <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display text-xl font-extrabold">
-    <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden fill="none" strokeWidth="2" strokeLinecap="round"><path d="M1 2C13 2 14 12 25 12M1 22C13 22 14 12 25 12" stroke="#e62429" className="in-data-[theme=doom]:stroke-[#3fcf7f]" /><path d="M1 8.5C11 8.5 14 12 25 12M1 15.5C11 15.5 14 12 25 12" stroke="#c9a24b" className="in-data-[theme=doom]:stroke-[#b9cdc0]" /><circle cx="28" cy="12" r="3.5" fill="#fff" /></svg>
+    <svg width="34" height="24" viewBox="0 0 34 24" aria-hidden fill="none" strokeWidth="2" strokeLinecap="round"><path d="M1 2C13 2 14 12 25 12M1 22C13 22 14 12 25 12" stroke="#e62429" className="in-data-[theme=battleworld]:stroke-[#9b6bff]" /><path d="M1 8.5C11 8.5 14 12 25 12M1 15.5C11 15.5 14 12 25 12" stroke="#c9a24b" className="in-data-[theme=battleworld]:stroke-[#d9b25e]" /><circle cx="28" cy="12" r="3.5" fill="#fff" /></svg>
     Universe Explorer
   </Link>
 );
@@ -67,7 +67,7 @@ export function Layout() {
           <Brand />
           <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
             {nav.map(([to, label]) => (
-              <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `relative whitespace-nowrap rounded px-2.5 py-2 text-sm font-medium transition ${isActive ? 'text-fg after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-red' : 'text-mute hover:text-fg'}`}>{label}</NavLink>
+              <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `relative whitespace-nowrap rounded px-2.5 py-2 text-sm font-medium transition ${isActive ? 'text-fg after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:bg-red' : to === '/secret-wars' ? 'text-gold-light hover:text-fg' : 'text-mute hover:text-fg'}`}>{label}</NavLink>
             ))}
           </nav>
           <div className="flex gap-1">

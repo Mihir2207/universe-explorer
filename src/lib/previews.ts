@@ -3,7 +3,7 @@ export const SITE = 'https://universe-explorer-nine.vercel.app';
 export interface Preview { path: string; title: string; text: string; image: string; alt: string }
 export const previews: Preview[] = [
   { path: '', title: 'MCU Universe Explorer', text: 'An unofficial, interactive guide to the Marvel Cinematic Universe: every film and series, its characters, how they connect, and what comes next.', image: 'home', alt: 'The MCU, connected. Glowing timelines meeting at one bright point.' },
-  { path: 'before-doomsday', title: 'Avengers: Doomsday: what to know and what happened', text: 'Avengers: Doomsday is in cinemas. What to know, what happened with spoilers hidden, and a poster to share once you have seen it.', image: 'before-doomsday', alt: 'Avengers: Doomsday. Green timelines meeting at one bright point.' },
+  { path: 'secret-wars', title: 'The road to Avengers: Secret Wars', text: 'The countdown to Avengers: Secret Wars: what is known, what is only reported, how to catch up, and a poster to share.', image: 'secret-wars', alt: 'The road to Secret Wars. A patchwork planet glowing purple and gold.' },
   { path: 'quiz', title: 'MCU quiz: can you get 10 out of 10?', text: 'Ten questions about the Marvel Cinematic Universe, different every time.', image: 'quiz', alt: 'MCU quiz. Can you get 10 out of 10?' },
 ];
 export function previewTags(p: Preview, site = SITE) {

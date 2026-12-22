@@ -12,7 +12,7 @@ const Character = lazy(() => import('./pages/Character'));
 const MapPage = lazy(() => import('./pages/Map'));
 const InfinitySaga = lazy(() => import('./pages/InfinitySaga'));
 const MultiverseSaga = lazy(() => import('./pages/MultiverseSaga'));
-const Doomsday = lazy(() => import('./pages/Doomsday'));
+const SecretWars = lazy(() => import('./pages/SecretWars'));
 const Watchlist = lazy(() => import('./pages/Watchlist'));
 const Codex = lazy(() => import('./pages/Codex'));
 const Guide = lazy(() => import('./pages/Guide'));
@@ -34,7 +34,8 @@ export function App() {
           <Route path="map" element={<MapPage />} />
           <Route path="infinity-saga" element={<InfinitySaga />} />
           <Route path="multiverse-saga" element={<MultiverseSaga />} />
-          <Route path="before-doomsday" element={<Doomsday />} />
+          <Route path="secret-wars" element={<SecretWars />} />
+          <Route path="before-doomsday" element={<Navigate to="/title/avengers-doomsday" replace />} />
           <Route path="watchlist" element={<Watchlist />} />
           <Route path="codex/:id" element={<Codex />} />
           <Route path="guide" element={<Navigate to="/guide/start" replace />} />

@@ -6,7 +6,7 @@ export function useTitle(title: string) {
 }
 
 /** Recolors the whole page, header and footer included, until the component unmounts. Colors are in index.css. */
-export function useTheme(theme: 'doom') {
+export function useTheme(theme: 'battleworld') {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     return () => { delete document.documentElement.dataset.theme; };

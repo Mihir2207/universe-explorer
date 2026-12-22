@@ -9,7 +9,7 @@ export default function Watchlist() {
   useTitle('Watchlist');
   const { watched, saved } = useProgress(), [tab, setTab] = useState<'saved' | 'watched'>('saved'), [sure, setSure] = useState(false);
   const out = ordered.release.filter((p) => !p.upcoming), seen = out.filter((p) => watched.includes(p.id));
-  const need = out.filter((p) => p.doomsday?.tier === 'essential' && !watched.includes(p.id));
+  const need = out.filter((p) => (p.id === 'avengers-doomsday' || p.doomsday?.tier === 'essential') && !watched.includes(p.id));
   const list = ordered.release.filter((p) => (tab === 'saved' ? saved : watched).includes(p.id));
   const pct = Math.round((seen.length / out.length) * 100);
   return (
@@ -18,7 +18,7 @@ export default function Watchlist() {
       <div className="wrap grid gap-x-12 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3, 4, 5, 6, null].map((n) => { const ps = out.filter((p) => p.phase === n); return <Meter key={n} label={n ? `Phase ${n}` : 'Outside the phases'} value={ps.filter((p) => watched.includes(p.id)).length} total={ps.length} />; })}
       </div>
-      <Section title={need.length ? `${need.length} to go before Doomsday` : 'You are ready for Doomsday'} intro={need.length ? 'Essential titles you have not marked as watched.' : 'Every essential title is marked as watched. Enjoy the film.'} action={need.length > 0 && <button type="button" onClick={() => { progress.save(need.map((p) => p.id)); setTab('saved'); }} className={buttonClass.ghost}>Add these to my watchlist</button>}>
+      <Section title={need.length ? `${need.length} to go before Secret Wars` : 'You are ready for Secret Wars'} intro={need.length ? 'Essential titles you have not marked as watched.' : 'Every essential title is marked as watched. See you on December 17, 2027.'} action={need.length > 0 && <button type="button" onClick={() => { progress.save(need.map((p) => p.id)); setTab('saved'); }} className={buttonClass.ghost}>Add these to my watchlist</button>}>
         {need.length > 0 && <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3">{need.map((p) => <div key={p.id} className="w-44 shrink-0 snap-start"><ProjectCard project={p} /></div>)}</div>}
       </Section>
       <Section title="Your titles" action={<div className="flex gap-2"><Chip active={tab === 'saved'} onClick={() => setTab('saved')}>Watchlist ({saved.length})</Chip><Chip active={tab === 'watched'} onClick={() => setTab('watched')}>Watched ({watched.length})</Chip></div>}>

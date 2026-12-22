@@ -2,7 +2,8 @@ import { asOf, developing, reserved, saga, sources, statusInfo, type Status } fr
 import { ordered } from '../data/projects';
 import { projectById } from '../data/projects';
 import { Countdown } from '../components/Countdown';
-import { ProjectCard, RefRow, fmtDate } from '../components/ui';
+import { Link } from 'react-router-dom';
+import { ProjectCard, RefRow, buttonClass, fmtDate } from '../components/ui';
 
 const tagClass: Record<Status, string> = { announced: 'text-[#8fe6bd] border-[#3fcf8e]/50', reported: 'text-gold-light border-gold/60' };
 const Tag = ({ s }: { s: Status }) => <span title={statusInfo[s].help} className={`inline-block rounded border px-2 py-0.5 text-xs font-semibold ${tagClass[s]}`}>{statusInfo[s].label}</span>;
@@ -21,7 +22,7 @@ export function WhatsNext() {
           <div className="w-40 sm:w-auto"><ProjectCard project={projectById.get('avengers-secret-wars')!} /></div>
           <div><p className="text-sm text-mute">US release, {fmtDate(secretWars)}</p><h3 className="mt-1 text-4xl">Avengers: Secret Wars</h3>
             <p className="mt-3 max-w-xl text-mute">The last film of Phase 6 and the end of the Multiverse Saga, directed by Anthony and Joe Russo. No story has been announced. It follows Avengers: Doomsday.</p>
-            <div className="mt-6"><Countdown to={`${secretWars}T00:00:00`} /></div></div>
+            <div className="mt-6"><Countdown to={`${secretWars}T00:00:00`} /></div><Link to="/secret-wars" className={`${buttonClass.primary} mt-6`}>The road to Secret Wars</Link></div>
         </div>
       </section>
       <section><H>The next saga</H><ul className="grid gap-4 md:grid-cols-3">{saga.map((x) => <li key={x.title} className="rounded-xl border border-line bg-panel p-6"><Tag s={x.status} /><h3 className="mt-3 text-2xl">{x.title}</h3><p className="mt-2 text-mute">{x.text}</p></li>)}</ul></section>

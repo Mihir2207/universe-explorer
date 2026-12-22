@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { IncursionField } from '../components/IncursionField';
+import { BattleworldField } from '../components/BattleworldField';
 import { StoneOrbit } from '../components/StoneOrbit';
 import { ProjectCard, Reveal, Section, buttonClass, fmtDate } from '../components/ui';
 import { Countdown } from '../components/Countdown';
@@ -41,7 +41,7 @@ export default function Home() {
             <p className="mt-6 text-xl text-fg/85 sm:text-2xl">One Universe. Infinite Stories. Everything Connected.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/timeline" className={buttonClass.primary}>Explore the Universe <ArrowRight size={18} /></Link>
-              <Link to="/guide/start" className={buttonClass.gold}>Where to start</Link>
+              <Link to="/secret-wars" className={buttonClass.gold}>The road to Secret Wars</Link>
             </div>
           </motion.div>
         </motion.div>
@@ -113,14 +113,14 @@ export default function Home() {
       </section>
 
       <section className="relative mt-8 overflow-hidden border-y border-line py-20 sm:py-28">
-        <IncursionField focus={{ x: 0.7, y: 0.5 }} className="opacity-80" />
+        <BattleworldField focus={{ x: 0.72, y: 0.5 }} className="opacity-90" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
         <div className="wrap relative">
           <p className="font-medium text-gold-light">Coming next</p>
           <h2 className="mt-2 max-w-2xl text-5xl sm:text-7xl">Avengers: Secret Wars</h2>
-          <p className="mt-5 max-w-xl text-xl text-fg/85">The end of the Multiverse Saga, in US cinemas on {fmtDate(secretWars)}. Avengers: Doomsday is out now.</p>
+          <p className="mt-5 max-w-xl text-xl text-fg/85">The end of the Multiverse Saga, in US cinemas on {fmtDate(secretWars)}. What is known, what is only reported, how to catch up, and a countdown poster to share.</p>
           <div className="mt-9"><Countdown to={`${secretWars}T00:00:00`} /></div>
-          <div className="mt-9 flex flex-wrap gap-3"><Link to="/guide/next" className={buttonClass.primary}>What’s next</Link><Link to="/before-doomsday" className={buttonClass.ghost}>Avengers: Doomsday, spoilers hidden</Link></div>
+          <div className="mt-9 flex flex-wrap gap-3"><Link to="/secret-wars" className={buttonClass.primary}>The road to Secret Wars</Link><Link to="/guide/next" className={buttonClass.ghost}>What comes after</Link></div>
         </div>
       </section>
     </>

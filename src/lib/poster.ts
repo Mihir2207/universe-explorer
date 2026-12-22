@@ -1,15 +1,19 @@
 /** Draws shareable pictures on a canvas. Everything happens in the browser: nothing a visitor types is sent anywhere. */
 import { PALETTES, type Palette } from './palettes';
+import { paintBattleworld } from './battleworld';
 
 type Ctx = CanvasRenderingContext2D;
 export const STORY = { w: 1080, h: 1920 };
 export const WIDE = { w: 1920, h: 1080 };
-export const designs = [['eclipse', 'Eclipse'], ['collision', 'Collision'], ['incursion', 'Incursion'], ['portal', 'Portal'], ['shattered', 'Shattered'], ['cosmos', 'Cosmos']] as const;
+export const designs = [['battleworld', 'Battleworld'], ['eclipse', 'Eclipse'], ['collision', 'Collision'], ['incursion', 'Incursion'], ['portal', 'Portal'], ['shattered', 'Shattered'], ['cosmos', 'Cosmos']] as const;
 export const formats = [['story', 'Portrait (9:16)'], ['wide', 'Landscape (16:9)']] as const;
 export type Format = (typeof formats)[number][0];
 export type Design = (typeof designs)[number][0];
 export const sizeOf = (f: Format) => (f === 'wide' ? WIDE : STORY);
-export interface WatchedPoster { design: Design; format: Format; seen: boolean; name: string; line: string; rating: number }
+export const wordings = [['counting', 'Counting down'], ['there', 'I’ll be there']] as const;
+export type Wording = (typeof wordings)[number][0];
+/** A countdown poster for Avengers: Secret Wars. `days` is how many days are left, or null to show the date instead. */
+export interface CountdownPoster { design: Design; format: Format; wording: Wording; days: number | null; name: string; line: string }
 
 const DISPLAY = '"Big Shoulders Variable"', BODY = '"Instrument Sans Variable"';
 /** A canvas does not wait for web fonts, so they have to be loaded before drawing. */
@@ -182,7 +186,10 @@ function paintCosmos(c: Ctx, a: Art) {
   c.restore();
 }
 
-const painters: Record<Design, (c: Ctx, a: Art) => void> = { eclipse: paintEclipse, collision: paintCollision, incursion: paintIncursion, portal: paintPortal, shattered: paintShattered, cosmos: paintCosmos };
+/** Battleworld, the patchwork planet of Secret Wars. */
+function paintBattle(c: Ctx, a: Art) { paintBattleworld(c, { w: a.w, h: a.h, cx: a.fx, cy: a.fy, R: 285 * a.s, spin: 0.9, time: 0 }); }
+
+const painters: Record<Design, (c: Ctx, a: Art) => void> = { battleworld: paintBattle, eclipse: paintEclipse, collision: paintCollision, incursion: paintIncursion, portal: paintPortal, shattered: paintShattered, cosmos: paintCosmos };
 
 /** Largest font size at which the text fits, up to a limit. */
 function fit(c: Ctx, text: string, width: number, max: number, font: (s: number) => string) {
@@ -201,37 +208,30 @@ export function twoLines(text: string, fits: (s: string) => boolean): string[] {
   return best;
 }
 
-function star(c: Ctx, x: number, y: number, r: number) {
-  c.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, d = i % 2 ? r * 0.44 : r; c.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); }
-  c.closePath();
-}
-
 function shade(c: Ctx, color: string) {
   const g = c.createLinearGradient(0, 560, 0, 1920);
   g.addColorStop(0, `rgba(${color},0)`); g.addColorStop(0.3, `rgba(${color},.82)`); g.addColorStop(1, `rgba(${color},1)`);
   c.fillStyle = g; c.fillRect(0, 560, 1080, 1360);
 }
 function footer(c: Ctx, site: string, note: string, x = 540, y = 1628) {
-  c.textAlign = 'center'; c.fillStyle = '#c9d8cf'; c.font = body(600)(30); c.fillText(site, x, y);
-  c.fillStyle = 'rgba(201,216,207,.62)'; c.font = body(500)(23); c.fillText(note, x, y + 40);
+  c.textAlign = 'center'; c.fillStyle = '#d8d0ea'; c.font = body(600)(30); c.fillText(site, x, y);
+  c.fillStyle = 'rgba(216,208,234,.62)'; c.font = body(500)(23); c.fillText(note, x, y + 40);
 }
 
 /** Lays out the words from the first baseline `y`, and returns where they end. With `paint` false it only measures. */
-function words(c: Ctx, o: WatchedPoster, x: number, width: number, y: number, head: number, paint: boolean) {
+function words(c: Ctx, o: CountdownPoster, x: number, width: number, y: number, head: number, paint: boolean) {
   c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#e9f5ed'; c.font = display(800)(head); if (paint) c.fillText(o.seen ? 'I’VE WATCHED' : 'I’M WATCHING', x, y);
+  c.fillStyle = '#efe9fb'; c.font = display(800)(head); if (paint) c.fillText(o.wording === 'counting' ? 'COUNTING DOWN TO' : 'I’LL BE THERE FOR', x, y);
   y += 14;
   const max = Math.round(head * 3.25), metal = c.createLinearGradient(0, y + 40, 0, y + max * 1.77);
-  metal.addColorStop(0, '#f6fbf7'); metal.addColorStop(0.42, '#b9cdc0'); metal.addColorStop(1, '#3fae70');
-  for (const word of ['AVENGERS', 'DOOMSDAY']) {
+  metal.addColorStop(0, '#fbf8ff'); metal.addColorStop(0.45, '#cfc2ea'); metal.addColorStop(1, '#d9b25e');
+  for (const word of ['AVENGERS:', 'SECRET WARS']) {
     const s = fit(c, word, width, max, display(900));
     y += Math.round(s * 0.86); c.font = display(900)(s); c.fillStyle = metal; c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; if (paint) c.fillText(word, x, y); c.shadowBlur = 0;
   }
-  if (o.seen && o.rating) {
-    y += 84;
-    if (paint) for (let i = 0; i < 5; i++) { star(c, x + (i - 2) * 78, y, 30); if (i < o.rating) { c.fillStyle = '#ecd08a'; c.fill(); } else { c.strokeStyle = 'rgba(236,208,138,.45)'; c.lineWidth = 3; c.stroke(); } }
-    y += 20;
+  {
+    const label = o.days === null ? 'DECEMBER 17, 2027' : o.days <= 0 ? 'IN CINEMAS NOW' : `${o.days} ${o.days === 1 ? 'DAY' : 'DAYS'} TO GO`;
+    y += 92; c.font = display(800)(fit(c, label, width - 120, 76, display(800))); c.fillStyle = '#ecd08a'; if (paint) c.fillText(label, x, y);
   }
   if (o.line.trim()) {
     c.font = body(600)(42);
@@ -239,7 +239,7 @@ function words(c: Ctx, o: WatchedPoster, x: number, width: number, y: number, he
     c.fillStyle = '#f4f2ee'; y += 24;
     for (const l of lines) { const s = fit(c, l, width - 50, 42, body(600)); c.font = body(600)(s); y += 52; if (paint) c.fillText(l, x, y); }
   }
-  if (o.name.trim()) { const s = fit(c, o.name, Math.min(800, width - 80), 58, display(800)); c.font = display(800)(s); c.fillStyle = '#4fdc8c'; y += 76; if (paint) c.fillText(o.name.trim(), x, y); }
+  if (o.name.trim()) { const s = fit(c, o.name, Math.min(800, width - 80), 58, display(800)); c.font = display(800)(s); c.fillStyle = '#b99bff'; y += 76; if (paint) c.fillText(o.name.trim(), x, y); }
   return y;
 }
 
@@ -247,13 +247,15 @@ function words(c: Ctx, o: WatchedPoster, x: number, width: number, y: number, he
  * Portrait is 9:16, for stories: words stay out of the top 250 and bottom 250 pixels, where story apps put their own controls.
  * Landscape is 16:9: the picture sits on the right and the words on the left.
  */
-export function drawWatched(c: Ctx, o: WatchedPoster, site: string) {
+export function drawCountdown(c: Ctx, o: CountdownPoster, site: string) {
   const { w, h } = sizeOf(o.format), wide = o.format === 'wide';
-  c.fillStyle = '#040806'; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#07050c'; c.fillRect(0, 0, w, h);
   painters[o.design](c, wide ? { w, h, fx: 1400, fy: 540, s: 0.8 } : { w, h, fx: 540, fy: 460, s: 1 });
-  if (!wide) { shade(c, '4,8,6'); words(c, o, 540, 930, 826, 92, true); footer(c, site, 'Unofficial fan poster'); return; }
+  // The older designs are drawn in green. Recolor them to Secret Wars purple, keeping their light and shade.
+  if (o.design !== 'battleworld') { c.save(); c.globalCompositeOperation = 'hue'; c.fillStyle = '#8b5cf6'; c.fillRect(0, 0, w, h); c.restore(); }
+  if (!wide) { shade(c, '7,5,12'); words(c, o, 540, 930, 826, 92, true); footer(c, site, 'Unofficial fan poster'); return; }
   const g = c.createLinearGradient(0, 0, 1250, 0);
-  g.addColorStop(0, 'rgba(4,8,6,.97)'); g.addColorStop(0.62, 'rgba(4,8,6,.85)'); g.addColorStop(1, 'rgba(4,8,6,0)');
+  g.addColorStop(0, 'rgba(7,5,12,.97)'); g.addColorStop(0.62, 'rgba(7,5,12,.85)'); g.addColorStop(1, 'rgba(7,5,12,0)');
   c.fillStyle = g; c.fillRect(0, 0, 1250, h);
   // Measure first, so the words can be centred in the space above the footer.
   const head = 70, end = words(c, o, 560, 860, 0, head, false), top = -head * 0.74;

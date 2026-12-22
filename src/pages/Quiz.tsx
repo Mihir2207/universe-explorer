@@ -27,7 +27,7 @@ function Result({ score, again }: { score: number; again: () => void }) {
         <div className="mt-8 flex flex-wrap gap-3">
           <button type="button" onClick={again} className={buttonClass.primary}><RotateCcw size={18} />Play again</button>
           <ShareLink path="quiz" title="MCU quiz" text={`I got ${score} out of ${ROUND} on this MCU quiz. Can you beat it?`}>Challenge a friend</ShareLink>
-          <Link to="/before-doomsday" className={buttonClass.gold}>Prepare for Doomsday</Link>
+          <Link to="/secret-wars" className={buttonClass.gold}>The road to Secret Wars</Link>
         </div>
       </div>
       <ShareImage draw={draw} fileName="mcu-quiz-score" alt={`Score card: ${score} out of ${ROUND}, ${rank}`} />

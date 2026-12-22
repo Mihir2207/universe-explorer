@@ -16,19 +16,18 @@
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Doctor Doom's colors, worn by the whole site while the Avengers: Doomsday page is open (see useTheme). */
-:root[data-theme='doom'] {
-  --color-ink: #050a07;
-  --color-panel: #0c1510;
-  --color-raised: #13211a;
-  --color-line: #21352a;
-  --color-red: #177d47;
-  --color-red-text: #4fdc8c;
-  --color-mute: #9db0a5;
+/* Secret Wars colors, worn by the whole site while the Road to Secret Wars page is open (see useTheme). */
+:root[data-theme='battleworld'] {
+  --color-ink: #08060d;
+  --color-panel: #110d1a;
+  --color-raised: #1a1427;
+  --color-line: #2b2340;
+  --color-red: #6d3fd0;
+  --color-red-text: #b99bff;
+  --color-mute: #aaa1bf;
 }
-:root[data-theme='doom'] .glass { background: rgb(9 18 13 / 0.76); }
-.doom-title { background: linear-gradient(176deg, #f6fbf7 22%, #b9cdc0 48%, #4d9a6d 82%); background-clip: text; color: transparent; }
-.doom-fog { background: radial-gradient(60rem 42rem at 88% 12%, rgb(31 157 85 / 0.16), transparent 70%), radial-gradient(52rem 46rem at 4% 88%, rgb(31 157 85 / 0.11), transparent 70%); }
+:root[data-theme='battleworld'] .glass { background: rgb(14 10 22 / 0.78); }
+.sw-title { background: linear-gradient(176deg, #fbf8ff 22%, #cfc2ea 52%, #d9b25e 86%); background-clip: text; color: transparent; }
 
 @layer base {
   html { scroll-padding-top: 6rem; background: var(--color-ink); color-scheme: dark; }

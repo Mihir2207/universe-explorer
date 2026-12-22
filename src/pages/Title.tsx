@@ -72,7 +72,6 @@ export default function Title() {
             </Block>
             <Block id="remember" title="Remember this before you move on">
               <Plain items={p.remember} />
-              {p.doomsday && <p className="mt-6 rounded-lg border border-gold/40 bg-gold/5 p-5"><strong className="text-gold-light">{{ essential: 'Essential', recommended: 'Highly recommended', optional: 'Optional' }[p.doomsday.tier]} before Doomsday.</strong> {p.doomsday.why}</p>}
             </Block>
           </div>
           <nav aria-label="On this page" className="hidden lg:block"><ul className="sticky top-24 border-l border-line">{toc.filter(([k]) => k !== 'villains' || hasVillains).map(([k, l]) => <li key={k}><a href={`#${k}`} className="block py-1.5 pl-4 text-sm text-mute hover:text-fg">{l}</a></li>)}</ul></nav>
