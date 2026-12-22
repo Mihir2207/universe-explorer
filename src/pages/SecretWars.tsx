@@ -3,6 +3,7 @@ import { ArrowRight, BookmarkPlus, ImagePlus } from 'lucide-react';
 import { BattleworldField } from '../components/BattleworldField';
 import { Countdown } from '../components/Countdown';
 import { PosterMaker } from '../components/PosterMaker';
+import { Predictions } from '../components/Predictions';
 import { ShareLink } from '../components/Share';
 import { Spoiler } from '../components/Spoiler';
 import { Poster } from '../components/Art';
@@ -43,7 +44,7 @@ export default function SecretWars() {
             <p className="max-w-xl text-xl text-fg/85">The end of the Multiverse Saga, in US cinemas on {fmtDate(releaseDate.slice(0, 10))}. What is known, what is only reported, and how to be ready.</p>
             <Countdown to={releaseDate} />
           </div>
-          <div className="mt-8 flex flex-wrap gap-3"><a href="#poster" className={buttonClass.primary}><ImagePlus size={18} />Make your countdown poster</a><ShareLink path="secret-wars" title="The road to Avengers: Secret Wars" text="Countdown to Avengers: Secret Wars">Share this page</ShareLink></div>
+          <div className="mt-8 flex flex-wrap gap-3"><a href="#poster" className={buttonClass.primary}><ImagePlus size={18} />Make your countdown poster</a><a href="#predict" className={buttonClass.gold}>Predict who survives</a><ShareLink path="secret-wars" title="The road to Avengers: Secret Wars" text="Countdown to Avengers: Secret Wars">Share this page</ShareLink></div>
         </div>
       </section>
 
@@ -61,6 +62,12 @@ export default function SecretWars() {
       <Section title="Open questions" intro="What fans are asking after Doomsday, each labeled for how sure anyone can be.">
         <Spoiler label="Questions that give away Doomsday’s ending">
           <div className="grid gap-4 md:grid-cols-2">{questions.map((q) => <article key={q.title} className="rounded-lg border border-line bg-panel p-6"><Tag c={q.claim} /><h3 className="mt-3 text-2xl">{q.title}</h3><p className="mt-2 text-mute">{q.text}</p><RefRow ids={q.see} /></article>)}</div>
+        </Spoiler>
+      </Section>
+
+      <Section id="predict" title="Who survives Secret Wars?" intro="Pick who makes it and who falls, crown a hero, and share your card. Come back after December 17, 2027 to see how you did.">
+        <Spoiler label="The choices show who is still standing after Doomsday">
+          <Predictions />
         </Spoiler>
       </Section>
 

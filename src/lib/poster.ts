@@ -273,3 +273,25 @@ export function drawScore(c: Ctx, o: { score: number; total: number; rank: strin
   c.fillStyle = '#f4f2ee'; c.font = body(600)(42); c.fillText('Can you beat it?', 540, 1520);
   footer(c, site, 'Unofficial fan quiz');
 }
+
+/** A 9:16 card of a visitor's Secret Wars predictions. Words stay inside the story-app safe zone. */
+export function drawPredictions(c: Ctx, o: { lives: string[]; falls: string[]; hero?: string }, site: string) {
+  c.fillStyle = '#07050c'; c.fillRect(0, 0, 1080, 1920);
+  paintBattleworld(c, { w: 1080, h: 1920, cx: 540, cy: 430, R: 175, spin: 0.9, time: 0 });
+  shade(c, '7,5,12');
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#efe9fb'; c.font = display(800)(64); c.fillText('MY PREDICTIONS FOR', 540, 700);
+  const metal = c.createLinearGradient(0, 710, 0, 900); metal.addColorStop(0, '#fbf8ff'); metal.addColorStop(0.45, '#cfc2ea'); metal.addColorStop(1, '#d9b25e');
+  const s = fit(c, 'SECRET WARS', 930, 230, display(900)); c.font = display(900)(s); c.fillStyle = metal; c.fillText('SECRET WARS', 540, 700 + Math.round(s * 0.86));
+  let y = 700 + Math.round(s * 0.86) + 78;
+  if (o.hero) { const t = `HERO OF THE FILM: ${o.hero.toUpperCase()}`; c.font = display(800)(fit(c, t, 900, 50, display(800))); c.fillStyle = '#ecd08a'; c.fillText(t, 540, y); y += 30; }
+  const col = (title: string, names: string[], x: number, color: string) => {
+    let yy = y + 66; c.font = display(800)(54); c.fillStyle = color; c.fillText(title, x, yy); yy += 18;
+    const shown = names.length > 8 ? [...names.slice(0, 7), `and ${names.length - 7} more`] : names;
+    if (!shown.length) { c.font = body(500)(34); c.fillStyle = 'rgba(239,233,251,.5)'; c.fillText('No one', x, yy + 50); }
+    for (const n of shown) { yy += 54; c.font = body(600)(fit(c, n, 440, 38, body(600))); c.fillStyle = '#f4f2ee'; c.fillText(n, x, yy); }
+  };
+  col('SURVIVES', o.lives, 290, '#8fe6bd'); col('FALLS', o.falls, 790, '#ff7a8a');
+  c.strokeStyle = 'rgba(207,194,234,.25)'; c.lineWidth = 2; c.beginPath(); c.moveTo(540, y + 30); c.lineTo(540, y + 530); c.stroke();
+  footer(c, site, 'Fan predictions, not spoilers');
+}

@@ -1,9 +1,10 @@
 /**
  * Server-side TMDB lookup shared by the Vite dev server, the Vercel function and the Netlify function.
- * The credential never reaches the browser. Only three fixed lookups are possible, so this cannot be
- * used as an open proxy to the rest of the TMDB API.
+ * The credential never reaches the browser. Only three fixed lookups are possible (plus, for a film or
+ * series, its trailer), so this cannot be used as an open proxy to the rest of the TMDB API.
  */
-export interface ArtResult { configured: boolean; image?: string | null; backdrop?: string | null; rating?: number | null; tmdbUrl?: string | null }
+export interface ArtResult { configured: boolean; image?: string | null; backdrop?: string | null; rating?: number | null; tmdbUrl?: string | null; trailer?: string | null }
+interface Video { key?: string; site?: string; type?: string; official?: boolean; published_at?: string; iso_639_1?: string }
 
 interface Hit { id: number; title?: string; name?: string; poster_path?: string | null; backdrop_path?: string | null; profile_path?: string | null; vote_average?: number; vote_count?: number; popularity?: number }
 
@@ -17,7 +18,8 @@ export async function lookup(params: URLSearchParams, token: string | undefined)
   const kind = params.get('kind') as keyof typeof kinds | null;
   const q = params.get('q')?.trim();
   const year = params.get('year');
-  if (!kind || !(kind in kinds) || !q || q.length > 120 || (year && !/^\d{4}$/.test(year))) return { status: 400, body: { error: 'Bad request' } };
+  const wantTrailer = params.get('trailer') === '1';
+  if (!kind || !(kind in kinds) || !q || q.length > 120 || (year && !/^\d{4}$/.test(year)) || (wantTrailer && kind === 'person')) return { status: 400, body: { error: 'Bad request' } };
 
   const url = new URL(`https://api.themoviedb.org/3/search/${kinds[kind]}`);
   url.searchParams.set('query', q);
@@ -36,6 +38,23 @@ export async function lookup(params: URLSearchParams, token: string | undefined)
     // Only accept an exact name match. A missing picture is better than a wrong one.
     const hit = results.find((r) => fold(r.title ?? r.name ?? '') === fold(q));
     const img = (path: string | null | undefined, size: string) => (path ? `https://image.tmdb.org/t/p/${size}${path}` : null);
+    let trailer: string | null | undefined;
+    if (wantTrailer) {
+      trailer = null;
+      if (hit) {
+        const v = new URL(`https://api.themoviedb.org/3/${kinds[kind]}/${hit.id}/videos`);
+        v.searchParams.set('language', 'en-US');
+        if (!headers.authorization) v.searchParams.set('api_key', token);
+        const vr = await fetch(v, { headers, signal: AbortSignal.timeout(8000) });
+        if (vr.ok) {
+          const { results: videos = [] } = (await vr.json()) as { results?: Video[] };
+          // An official YouTube trailer, the most recent one, since films usually end with their main trailer.
+          const pick = videos.filter((x) => x.site === 'YouTube' && x.type === 'Trailer' && /^[\w-]{11}$/.test(x.key ?? ''))
+            .sort((a, b) => Number(!!b.official) - Number(!!a.official) || (b.published_at ?? '').localeCompare(a.published_at ?? ''))[0];
+          trailer = pick?.key ?? null;
+        }
+      }
+    }
     return {
       status: 200,
       body: {
@@ -44,6 +63,7 @@ export async function lookup(params: URLSearchParams, token: string | undefined)
         backdrop: img(hit?.backdrop_path, 'w1280'),
         rating: hit?.vote_count ? Math.round((hit.vote_average ?? 0) * 10) / 10 : null,
         tmdbUrl: hit ? `https://www.themoviedb.org/${kind}/${hit.id}` : null,
+        ...(wantTrailer ? { trailer } : {}),
       },
     };
   } catch {

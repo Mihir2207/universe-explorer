@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ArtResult } from '../../server/tmdb';
 
-type Art = Pick<ArtResult, 'image' | 'backdrop' | 'rating' | 'tmdbUrl'>;
+type Art = Pick<ArtResult, 'image' | 'backdrop' | 'rating' | 'tmdbUrl' | 'trailer'>;
 const cache = new Map<string, Promise<Art | null>>();
 let status: Promise<boolean> | undefined;
 
@@ -25,10 +25,10 @@ export async function limited<T>(job: () => Promise<T>): Promise<T> {
 /** Asked once per visit, so a site without a key makes one request, not hundreds. */
 export const artConfigured = () => (status ??= import.meta.env.VITE_STATIC_HOST ? Promise.resolve(false) : getJson<ArtResult>('/api/tmdb?status=1').then((r) => !!r?.configured));
 
-export interface ArtQuery { kind: 'movie' | 'tv' | 'person'; q: string; year?: number }
+export interface ArtQuery { kind: 'movie' | 'tv' | 'person'; q: string; year?: number; trailer?: boolean }
 
 export function useArt(query: ArtQuery | null): Art | null {
-  const key = query ? `kind=${query.kind}&q=${encodeURIComponent(query.q)}${query.year ? `&year=${query.year}` : ''}` : '';
+  const key = query ? `kind=${query.kind}&q=${encodeURIComponent(query.q)}${query.year ? `&year=${query.year}` : ''}${query.trailer ? '&trailer=1' : ''}` : '';
   const [art, setArt] = useState<{ key: string; value: Art | null }>({ key: '', value: null });
   useEffect(() => {
     if (!key) return;

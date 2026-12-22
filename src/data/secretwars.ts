@@ -53,3 +53,17 @@ export const sources = [
   { label: 'Wikipedia: Secret Wars (1984 comic)', url: 'https://en.wikipedia.org/wiki/Secret_Wars' },
   { label: 'Wikipedia: Secret Wars (2015 comic)', url: 'https://en.wikipedia.org/wiki/Secret_Wars_(2015_comic_book)' },
 ];
+
+/**
+ * Characters for the prediction game: not reported dead after Doomsday. Who is actually in Secret Wars has not been
+ * announced, so this is a game, not a cast list. `unclear` marks people whose fate in Doomsday reports disagree on.
+ */
+export const contenders: { id: string; label: string; unclear?: boolean }[] = [
+  { id: 'steve-rogers', label: 'Steve Rogers' }, { id: 'doctor-doom', label: 'Doctor Doom' }, { id: 'sam-wilson', label: 'Sam Wilson' },
+  { id: 'bucky-barnes', label: 'Bucky Barnes' }, { id: 'yelena-belova', label: 'Yelena Belova', unclear: true }, { id: 'reed-richards', label: 'Reed Richards' },
+  { id: 'sue-storm', label: 'Sue Storm' }, { id: 'johnny-storm', label: 'Johnny Storm' }, { id: 'ben-grimm', label: 'Ben Grimm' },
+  { id: 'shuri', label: 'Shuri' }, { id: 'bob-reynolds', label: 'The Sentry', unclear: true }, { id: 'stephen-strange', label: 'Doctor Strange' },
+  { id: 'wanda-maximoff', label: 'Wanda Maximoff' }, { id: 'peggy-carter', label: 'Peggy Carter' }, { id: 'jean-grey', label: 'Jean Grey' },
+  { id: 'magneto', label: 'Magneto', unclear: true }, { id: 'gambit', label: 'Gambit', unclear: true }, { id: 'wade-wilson', label: 'Deadpool' },
+  { id: 'logan', label: 'Wolverine' },
+];

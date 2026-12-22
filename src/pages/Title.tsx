@@ -9,6 +9,7 @@ import { Backdrop, Poster, Rating } from '../components/Art';
 import { CanonTag, RefLink, TrackButtons, buttonClass, fmtDate } from '../components/ui';
 import { sagaName } from './Timeline';
 import { Spoiler } from '../components/Spoiler';
+import { Trailer } from '../components/Trailer';
 import NotFound from './NotFound';
 
 const toc = [['story', 'Story'], ['characters', 'Characters'], ['villains', 'Villains'], ['events', 'Events'], ['details', 'Details'], ['credits', 'Credits scenes'], ['connections', 'Connections'], ['remember', 'Remember']] as const;
@@ -40,7 +41,7 @@ export default function Title() {
         <Backdrop project={p} />
         <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_80%_10%,rgb(230_36_41/0.2),transparent)]" /><div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/30" />
         <div className="wrap relative grid gap-8 pb-12 pt-28 sm:pt-36 md:grid-cols-[minmax(11rem,17rem)_1fr] md:items-end md:gap-12">
-          <div className="w-44 overflow-hidden rounded-lg border border-line shadow-2xl md:w-auto"><Poster project={p} eager /></div>
+          <div className="w-44 md:w-auto"><div className="overflow-hidden rounded-lg border border-line shadow-2xl"><Poster project={p} eager /></div><Trailer project={p} /></div>
           <div>
             <h1 className="text-[clamp(2.6rem,6.5vw,5.5rem)]">{p.title}</h1>
             <p className="mt-5 max-w-2xl text-xl text-fg/85">{p.synopsis}</p>

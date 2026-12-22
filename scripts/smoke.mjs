@@ -24,7 +24,7 @@ const ids = (files, re) => files.flatMap((f) => [...readFileSync(f, 'utf8').matc
 const titles = ids(readdirSync('src/data/projects').filter((f) => f !== 'index.ts').map((f) => `src/data/projects/${f}`), /^\s+id: '([^']+)', title/gm);
 const chars = ids(['src/data/characters.ts'], /^c\('([^']+)'/gm), codex = ids(['src/data/entities.ts'], /^\{ id: '([^']+)'/gm);
 const guides = ['start', 'glossary', 'credits', 'easter-eggs', 'battles', 'avengers', 'organizations', 'universes', 'next', 'faq'];
-const main = ['/', '/timeline', '/timeline?order=chrono', '/titles', '/characters', '/map', '/map?view=all', '/map?node=c:loki', '/infinity-saga', '/multiverse-saga', '/secret-wars', '/watchlist', '/quiz', '/search?q=loki', ...guides.map((g) => `/guide/${g}`)];
+const main = ['/', '/timeline', '/timeline?order=chrono', '/titles', '/characters', '/map', '/map?view=all', '/map?node=c:loki', '/infinity-saga', '/multiverse-saga', '/secret-wars', '/compare', '/watchlist', '/quiz', '/search?q=loki', ...guides.map((g) => `/guide/${g}`)];
 const routes = [...main, ...titles.map((i) => `/title/${i}`), ...chars.map((i) => `/character/${i}`), ...codex.map((i) => `/codex/${i}`)];
 
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
@@ -114,6 +114,19 @@ check('poster is 9:16', await poster.evaluate((i) => i.naturalWidth === 1080 && 
 const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save', exact: true }).click()]);
 check('poster saves as a file', saved.suggestedFilename() === 'secret-wars-countdown.jpg');
 { const old = await poster.getAttribute('src'); await page.getByRole('button', { name: 'Landscape (16:9)' }).click(); await changed(old); check('landscape poster is 16:9', await poster.evaluate((i) => i.naturalWidth === 1920 && i.naturalHeight === 1080)); }
+
+// predictions
+await page.goto(`${base}/secret-wars`); await page.locator('#predict').getByRole('button', { name: 'Show spoilers' }).click();
+for (const n of ['Steve Rogers', 'Doctor Doom', 'Shuri']) await page.getByRole('group', { name: `${n}: survives or falls` }).getByRole('button', { name: n === 'Doctor Doom' ? 'Falls' : 'Survives' }).click();
+await page.getByRole('button', { name: 'Make Shuri the hero of the film' }).click();
+check('prediction card is made', await seen(page.getByRole('img', { name: 'Prediction card: survives Steve Rogers, Shuri; falls Doctor Doom' })));
+await page.reload(); await page.locator('#predict').getByRole('button', { name: 'Show spoilers' }).click(); check('predictions are kept on this device', await seen(page.getByText('3 of 19 picked, hero: Shuri.', { exact: false })));
+
+// compare
+await page.goto(`${base}/compare?a=steve-rogers&b=bucky-barnes`); check('compare finds shared titles', await seen(page.getByRole('heading', { name: /^Seen together in \d+ titles$/ })));
+check('compare shows their direct relationship', await seen(page.getByText('From Steve Rogers’s page').or(page.getByText('From Bucky Barnes’s page')).first()));
+await page.getByRole('button', { name: 'Swap the two characters' }).click(); check('compare swaps', await page.waitForURL(/a=bucky-barnes&b=steve-rogers/, { timeout: 4000 }).then(() => true, () => false), page.url());
+await page.goto(`${base}/compare?a=groot&b=wong`); check('compare finds a chain on the map', await seen(page.getByRole('heading', { name: /^How the map connects them, in \d+ steps$/ })));
 
 // quiz
 await page.goto(`${base}/quiz`); let points = 0;

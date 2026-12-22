@@ -9,7 +9,7 @@ export const nav: [to: string, label: string][] = [
   ['/infinity-saga', 'Infinity Saga'], ['/multiverse-saga', 'Multiverse Saga'], ['/secret-wars', 'Secret Wars'], ['/guide/next', 'What’s next'], ['/watchlist', 'Watchlist'],
 ];
 const more: [string, string][] = [
-  ['/quiz', 'MCU quiz'], ['/guide/start', 'Where to start'], ['/guide/glossary', 'Glossary'], ['/guide/credits', 'Post-credit scenes'], ['/guide/easter-eggs', 'Easter eggs'], ['/guide/battles', 'Battles'],
+  ['/quiz', 'MCU quiz'], ['/compare', 'Compare characters'], ['/guide/start', 'Where to start'], ['/guide/glossary', 'Glossary'], ['/guide/credits', 'Post-credit scenes'], ['/guide/easter-eggs', 'Easter eggs'], ['/guide/battles', 'Battles'],
   ['/guide/avengers', 'Avengers teams'], ['/guide/organizations', 'Organizations'], ['/guide/universes', 'Universes'], ['/guide/faq', 'Questions'],
 ];
 

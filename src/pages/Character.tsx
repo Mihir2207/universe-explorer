@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { Waypoints } from 'lucide-react';
+import { ArrowLeftRight, Waypoints } from 'lucide-react';
 import { characterById } from '../data/characters';
 import { projectById } from '../data/projects';
 import { appearances } from '../lib/library';
@@ -25,7 +25,7 @@ export default function Character() {
             <h1 className="text-[clamp(3rem,8vw,6.5rem)]">{c.name}</h1>
             <p className="mt-3 font-display text-3xl font-semibold text-gold-light">{c.alias}</p>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed">{c.bio}</p>
-            <Link to={`/map?node=c:${c.id}`} className={`${buttonClass.ghost} mt-7`}><Waypoints size={18} />See connections on the map</Link>
+            <div className="mt-7 flex flex-wrap gap-3"><Link to={`/map?node=c:${c.id}`} className={buttonClass.ghost}><Waypoints size={18} />See connections on the map</Link><Link to={`/compare?a=${c.id}&b=${c.id === 'steve-rogers' ? 'doctor-doom' : 'steve-rogers'}`} className={buttonClass.ghost}><ArrowLeftRight size={18} />Compare</Link></div>
           </div>
         </div>
       </header>
