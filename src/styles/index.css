@@ -49,6 +49,17 @@
 /* A strand drawn behind section titles: the site's one recurring ornament. */
 .strand { height: 1px; background: linear-gradient(90deg, var(--color-red), var(--color-gold) 30%, transparent); transform-origin: left; }
 
+.rise { opacity: 1; }
+/* Cards rise into place as they scroll into view, where the browser supports scroll-driven animation. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+}
+@keyframes rise { from { opacity: 0; translate: 0 48px; scale: 0.96; } to { opacity: 1; translate: 0 0; scale: 1; } }
+.kenburns { animation: kenburns 24s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+.sweep { background: linear-gradient(90deg, transparent, var(--color-red) 30%, var(--color-gold) 70%, transparent); }
 .dash { stroke-dasharray: 5 9; animation: dash 1.6s linear infinite; }
 @keyframes dash { to { stroke-dashoffset: -14; } }
 

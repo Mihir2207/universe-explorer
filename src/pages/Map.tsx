@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, List, Network, SlidersHorizontal } from 'lucide-react';
 import { Graph, kindStyle, styleOf } from '../components/Graph';
 import { ThreadPath } from '../components/ThreadPath';
 import { Chip, PageHead, buttonClass } from '../components/ui';
@@ -15,10 +15,10 @@ const about = (r: Ref) => r.kind === 'project' ? projectById.get(r.id)!.synopsis
 const order = ['project', 'character', 'villain', 'stone', 'org', 'event', 'universe'] as const;
 const sorted = [...allRefs].sort((a, b) => a.name.localeCompare(b.name));
 
-function Panel({ k, onPick }: { k: string; onPick: (k: string) => void }) {
+function Panel({ k, onPick, full }: { k: string; onPick: (k: string) => void; full?: boolean }) {
   const r = refByKey.get(k)!, links = neighbours(k).map((n) => ({ ...n, ref: refByKey.get(n.key)! }));
   return (
-    <div className="max-h-[68vh] min-h-[28rem] overflow-y-auto rounded-xl border border-line bg-panel p-6" tabIndex={0} role="region" aria-label={`Connections of ${r.name}`}>
+    <div className={`rounded-xl border border-line bg-panel p-6 ${full ? '' : 'max-h-[68vh] min-h-[28rem] overflow-y-auto'}`} tabIndex={0} role="region" aria-label={`Connections of ${r.name}`}>
       <p className="text-sm" style={{ color: styleOf(r).color }}>{r.villain ? 'Villain' : { project: 'Title', character: 'Character', stone: 'Infinity Stone', org: 'Organization', event: 'Event', universe: 'Universe' }[r.kind]}</p>
       <h2 className="mt-1 text-3xl">{r.name}</h2>
       <p className="mt-3 text-mute">{about(r)}</p>
@@ -43,6 +43,7 @@ export default function MapPage() {
   const thread = threads.find((t) => t.id === params.get('thread')) ?? threads[0];
   const [kinds, setKinds] = useState<Set<string>>(() => new Set(order));
   const [picked, setPicked] = useState<string | null>(null);
+  const [asList, setAsList] = useState(false), [filters, setFilters] = useState(false);
   const focusOn = (k: string | null) => { if (k) { setPicked(null); setParams({ node: k }); document.getElementById('map')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
   const byKind = useMemo(() => order.map((g) => [g, sorted.filter((r) => (r.villain ? 'villain' : r.kind) === g)] as const), []);
   const side = mode === 'focus' ? node : picked;
@@ -71,14 +72,33 @@ export default function MapPage() {
           </div>
         ) : (
           <>
-            <div role="group" aria-label="Show or hide" className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <div role="group" aria-label="View as" className="flex rounded-lg border border-line bg-panel p-1">
+                {([[false, 'Map', Network], [true, 'List', List]] as const).map(([v, l, Icon]) => <button key={l} type="button" aria-pressed={asList === v} onClick={() => setAsList(v)} className={`flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm font-semibold transition ${asList === v ? 'bg-fg text-ink' : 'text-mute hover:text-fg'}`}><Icon size={16} />{l}</button>)}
+              </div>
+              <button type="button" aria-expanded={filters} onClick={() => setFilters((f) => !f)} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm text-mute hover:text-fg sm:hidden"><SlidersHorizontal size={16} />Filters{kinds.size < order.length && <span className="rounded-full bg-red px-1.5 text-xs text-white">{order.length - kinds.size}</span>}</button>
+            </div>
+            <div role="group" aria-label="Show or hide" className={`mt-3 flex-wrap gap-2 ${filters ? 'flex' : 'hidden'} sm:flex`}>
               {order.map((k) => <button key={k} type="button" aria-pressed={kinds.has(k)} onClick={() => setKinds((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; })} className={`flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm transition ${kinds.has(k) ? 'border-line bg-panel' : 'border-transparent text-mute line-through'}`}><span className="size-2.5 rounded-full" style={{ background: kindStyle[k].color, opacity: kinds.has(k) ? 1 : 0.3 }} />{kindStyle[k].label}</button>)}
             </div>
-            <div className={`mt-4 grid gap-4 ${side ? 'lg:grid-cols-[1fr_23rem]' : ''}`}>
-              <Graph kinds={kinds} focus={mode === 'focus'} selected={side} onSelect={mode === 'focus' ? focusOn : setPicked} />
-              {side && <div><Panel key={side} k={side} onPick={focusOn} />{mode === 'all' && <button type="button" onClick={() => focusOn(side)} className={`${buttonClass.ghost} mt-3 w-full`}>Show only its connections</button>}</div>}
-            </div>
-            <p className="mt-4 text-sm text-mute">Drag to move. Pinch, or hold Ctrl or ⌘ while scrolling, to zoom. Select any circle to read why it is connected.</p>
+            {asList ? (
+              <div className="mt-4">
+                {side ? <Panel key={side} k={side} onPick={focusOn} full /> : (
+                  <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                    {byKind.filter(([g]) => kinds.has(g)).map(([g, rs]) => <section key={g}><h2 className="flex items-center gap-2 text-2xl"><span className="size-2.5 rounded-full" style={{ background: kindStyle[g].color }} />{kindStyle[g].label} <span className="font-sans text-sm font-normal text-mute">{rs.length}</span></h2>
+                      <ul className="mt-2">{rs.map((r) => <li key={nodeKey(r)} className="border-t border-line"><button type="button" onClick={() => focusOn(nodeKey(r))} className="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:text-gold-light"><span>{r.name}</span><span className="text-sm text-mute">{neighbours(nodeKey(r)).length}</span></button></li>)}</ul></section>)}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <>
+                <div className={`mt-4 grid gap-4 ${side ? 'lg:grid-cols-[1fr_23rem]' : ''}`}>
+                  <Graph kinds={kinds} focus={mode === 'focus'} selected={side} onSelect={mode === 'focus' ? focusOn : setPicked} />
+                  {side && <div><Panel key={side} k={side} onPick={focusOn} />{mode === 'all' && <button type="button" onClick={() => focusOn(side)} className={`${buttonClass.ghost} mt-3 w-full`}>Show only its connections</button>}</div>}
+                </div>
+                <p className="mt-4 text-sm text-mute">Drag to move. Pinch, or hold Ctrl or ⌘ while scrolling, to zoom. Use the full-screen button for more room. Select any circle to read why it is connected.</p>
+              </>
+            )}
           </>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, type SimulationNodeDatum } from 'd3-force';
-import { Maximize, Minus, Plus } from 'lucide-react';
+import { Expand, Maximize, Minus, Plus, Shrink } from 'lucide-react';
 import { edges, neighbours, refByKey, type Edge, type Kind, type Ref } from '../lib/library';
 
 export const kindStyle: Record<Kind | 'villain', { label: string; color: string }> = {
@@ -17,7 +17,7 @@ function layout(keys: string[], links: Edge[], center?: string, narrow = false):
   for (const l of links) { deg.set(l.source, (deg.get(l.source) ?? 0) + 1); deg.set(l.target, (deg.get(l.target) ?? 0) + 1); }
   const nodes = keys.map((key, i): Node => {
     const a = i * 2.39996, d = 24 * Math.sqrt(i + 1);
-    const node: Node = { key, ref: refByKey.get(key)!, r: key === center ? 30 : center ? 15 : 6 + Math.sqrt(deg.get(key) ?? 1) * 2.1, x: Math.cos(a) * d, y: Math.sin(a) * d };
+    const node: Node = { key, ref: refByKey.get(key)!, r: key === center ? (narrow ? 34 : 30) : center ? (narrow ? 19 : 15) : (6 + Math.sqrt(deg.get(key) ?? 1) * 2.1) * (narrow ? 1.25 : 1), x: Math.cos(a) * d, y: Math.sin(a) * d };
     if (key === center) { node.fx = 0; node.fy = 0; }
     return node;
   });
@@ -33,6 +33,14 @@ function layout(keys: string[], links: Edge[], center?: string, narrow = false):
 
 export function Graph({ kinds, selected, focus, onSelect }: { kinds: Set<string>; selected: string | null; focus: boolean; onSelect: (key: string | null) => void }) {
   const box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 900, h: 640 }), [view, setView] = useState({ x: 0, y: 0, k: 1 }), [hover, setHover] = useState<string | null>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const was = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    const on = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
+    addEventListener('keydown', on);
+    return () => { document.body.style.overflow = was; removeEventListener('keydown', on); };
+  }, [full]);
   const narrow = size.w < 560;
   const drag = useRef({ on: false, moved: false, pointers: new Map<number, { x: number; y: number }>() });
 
@@ -83,7 +91,7 @@ export function Graph({ kinds, selected, focus, onSelect }: { kinds: Set<string>
   }
   const maxLabel = narrow ? 17 : 30;
   return (
-    <div ref={box} className="relative h-[68vh] min-h-[28rem] touch-none select-none overflow-hidden rounded-xl border border-line bg-[radial-gradient(circle_at_center,#14161d,#08090d_75%)]">
+    <div ref={box} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? 'Connection map, full screen' : undefined} className={`touch-none select-none overflow-hidden bg-[radial-gradient(circle_at_center,#14161d,#08090d_75%)] ${full ? 'fixed inset-0 z-[70] h-dvh' : 'relative h-[68vh] min-h-[28rem] rounded-xl border border-line'}`}>
       <svg width="100%" height="100%" role="group" aria-label={`Connection graph with ${list.length} items`} className="cursor-grab active:cursor-grabbing"
         onPointerDown={(e) => { drag.current.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag.current.on = true; drag.current.moved = false; }}
         onPointerMove={(e) => {
@@ -118,11 +126,12 @@ export function Graph({ kinds, selected, focus, onSelect }: { kinds: Set<string>
           })}
           {/* a separate layer, so circles never cover names */}
           {list.filter((n) => focus ? !hover || near.has(n.key) : hot ? n.key === hot || (near.has(n.key) && view.k > 0.5) : hubs.has(n.key) || view.k > 1.3).map((n) => (
-            <text key={n.key} x={n.x} y={n.y + n.r + 15 / Math.max(view.k, 0.5)} textAnchor="middle" fontSize={(narrow ? 10.5 : 12.5) / Math.min(Math.max(view.k, 0.5), 1.4)} fontWeight="600" fill="#f4f2ee" stroke="#08090d" strokeWidth={3.5 / Math.max(view.k, 0.5)} paintOrder="stroke" className="pointer-events-none">{n.ref.name.length > maxLabel ? `${n.ref.name.slice(0, maxLabel - 2).trimEnd()}…` : n.ref.name}</text>
+            <text key={n.key} x={n.x} y={n.y + n.r + 15 / Math.max(view.k, 0.5)} textAnchor="middle" fontSize={(narrow ? 12.5 : 12.5) / Math.min(Math.max(view.k, 0.5), 1.4)} fontWeight="600" fill="#f4f2ee" stroke="#08090d" strokeWidth={3.5 / Math.max(view.k, 0.5)} paintOrder="stroke" className="pointer-events-none">{n.ref.name.length > maxLabel ? `${n.ref.name.slice(0, maxLabel - 2).trimEnd()}…` : n.ref.name}</text>
           ))}
         </g>
       </svg>
-      <div className="absolute bottom-3 right-3 flex gap-1.5"><button type="button" aria-label="Zoom out" onClick={() => zoom(0.75)} className={btn}><Minus size={18} /></button><button type="button" aria-label="Zoom in" onClick={() => zoom(1.33)} className={btn}><Plus size={18} /></button><button type="button" aria-label="Fit to view" onClick={fit} className={btn}><Maximize size={17} /></button></div>
+      <div className="absolute bottom-3 right-3 flex gap-1.5"><button type="button" aria-label="Zoom out" onClick={() => zoom(0.75)} className={btn}><Minus size={18} /></button><button type="button" aria-label="Zoom in" onClick={() => zoom(1.33)} className={btn}><Plus size={18} /></button><button type="button" aria-label="Fit to view" onClick={fit} className={btn}><Maximize size={17} /></button><button type="button" aria-label={full ? 'Exit full screen' : 'Full screen'} aria-pressed={full} onClick={() => setFull((f) => !f)} className={btn}>{full ? <Shrink size={17} /> : <Expand size={17} />}</button></div>
+      {full && selected && <div className="glass absolute left-3 top-3 max-w-[70%] rounded-lg border border-line px-3 py-2"><p className="text-xs text-mute">Showing</p><p className="font-display text-lg font-bold leading-tight">{refByKey.get(selected)?.name}</p></div>}
     </div>
   );
 }

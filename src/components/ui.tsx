@@ -104,7 +104,7 @@ export function TrackButtons({ project: p, compact }: { project: Project; compac
 
 export function ProjectCard({ project: p, note }: { project: Project; note?: ReactNode }) {
   return (
-    <article className="group relative">
+    <article className="rise group relative">
       <div className="relative overflow-hidden rounded-lg border border-line transition duration-300 group-hover:-translate-y-1 group-hover:border-gold/60 group-hover:shadow-[0_18px_50px_-18px_rgb(230_36_41/0.55)]">
         <div className="transition duration-700 ease-out-soft group-hover:scale-[1.04]"><Poster project={p} /></div>
         <div className="absolute right-2 top-2 z-10"><TrackButtons project={p} compact /></div>
@@ -118,13 +118,13 @@ export function ProjectCard({ project: p, note }: { project: Project; note?: Rea
 
 export function CharacterCard({ character: c }: { character: Character }) {
   return (
-    <article className="group relative overflow-hidden rounded-lg border border-line bg-panel transition duration-300 hover:-translate-y-1 hover:border-gold/60">
+    <div className="rise"><article className="group relative overflow-hidden rounded-lg border border-line bg-panel transition duration-300 hover:-translate-y-1 hover:border-gold/60">
       <div className="transition duration-700 ease-out-soft group-hover:scale-[1.05]"><Portrait character={c} /></div>
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/85 to-transparent p-4 pt-14">
         <h3 className="text-xl"><Link to={`/character/${c.id}`} className="after:absolute after:inset-0">{c.name}</Link></h3>
         <p className="mt-0.5 text-sm text-mute">{c.alias}</p>
       </div>
-    </article>
+    </article></div>
   );
 }
 

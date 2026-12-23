@@ -84,11 +84,11 @@ export function Portrait({ character: c, eager }: { character: Character; eager?
 }
 
 /** Full-bleed backdrop behind a detail page. Falls back to nothing, because the page has its own light. */
-export function Backdrop({ project }: { project: Project }) {
+export function Backdrop({ project, strong }: { project: Project; strong?: boolean }) {
   const art = useArt(projectQuery(project));
   const [ok, setOk] = useState(false);
   if (!art?.backdrop) return null;
-  return <img src={art.backdrop} alt="" onLoad={() => setOk(true)} onError={() => setOk(false)} className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${ok ? 'opacity-40' : 'opacity-0'}`} />;
+  return <img src={art.backdrop} alt="" onLoad={() => setOk(true)} onError={() => setOk(false)} className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${strong ? 'kenburns object-[center_25%]' : ''} ${ok ? (strong ? 'opacity-60' : 'opacity-40') : 'opacity-0'}`} />;
 }
 export function Rating({ project }: { project: Project }) {
   const art = useArt(project.upcoming ? null : projectQuery(project));

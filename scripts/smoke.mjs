@@ -115,6 +115,13 @@ const [saved] = await Promise.all([page.waitForEvent('download'), page.getByRole
 check('poster saves as a file', saved.suggestedFilename() === 'secret-wars-countdown.jpg');
 { const old = await poster.getAttribute('src'); await page.getByRole('button', { name: 'Landscape (16:9)' }).click(); await changed(old); check('landscape poster is 16:9', await poster.evaluate((i) => i.naturalWidth === 1920 && i.naturalHeight === 1080)); }
 
+// title page section bar, map full screen and list
+await page.goto(`${base}/title/avengers-endgame`); await page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'Characters' }).click();
+check('title section bar follows the page', await page.waitForFunction(() => document.querySelector('[aria-current="true"]')?.textContent === 'Characters', null, { timeout: 4000 }).then(() => true, () => false));
+await page.goto(`${base}/map?node=c:loki`); await page.getByRole('button', { name: 'Full screen' }).click();
+check('map opens full screen', await seen(page.getByRole('dialog', { name: 'Connection map, full screen' })));
+await page.keyboard.press('Escape'); await page.getByRole('button', { name: 'List', exact: true }).click(); check('map shows a list view', await seen(page.getByRole('region', { name: 'Connections of Loki Laufeyson' })));
+
 // predictions
 await page.goto(`${base}/secret-wars`); await page.locator('#predict').getByRole('button', { name: 'Show spoilers' }).click();
 for (const n of ['Steve Rogers', 'Doctor Doom', 'Shuri']) await page.getByRole('group', { name: `${n}: survives or falls` }).getByRole('button', { name: n === 'Doctor Doom' ? 'Falls' : 'Survives' }).click();

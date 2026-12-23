@@ -32,6 +32,7 @@ const Brand = () => (
 
 export function Layout() {
   const outlet = useOutlet(), { pathname, hash } = useLocation();
+  const routeKey = pathname.startsWith('/guide') ? '/guide' : pathname;
   const [menu, setMenu] = useState(false), [finder, setFinder] = useState(false), [solid, setSolid] = useState(false);
   const { scrollYProgress } = useScroll();
   const drawer = useRef<HTMLDialogElement>(null);
@@ -87,8 +88,12 @@ export function Layout() {
       </dialog>
       <SearchDialog open={finder} onClose={() => setFinder(false)} />
 
+      {/* a thin light sweeps along the top on every page change */}
+      <AnimatePresence initial={false}>
+        <motion.div key={routeKey} aria-hidden className="sweep pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left" initial={{ scaleX: 0, opacity: 1 }} animate={{ scaleX: 1, opacity: [1, 1, 0] }} transition={{ duration: 0.7, ease: [0.4, 0, 0.2, 1], opacity: { duration: 0.9, times: [0, 0.7, 1] } }} />
+      </AnimatePresence>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.main id="main" tabIndex={-1} key={pathname.startsWith('/guide') ? '/guide' : pathname} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.28 }} className="min-h-screen outline-none">
+        <motion.main id="main" tabIndex={-1} key={routeKey} initial={{ opacity: 0, y: 22, filter: 'blur(6px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }, transitionEnd: { filter: 'none', transform: 'none' } }} exit={{ opacity: 0, y: -10, filter: 'blur(4px)', transition: { duration: 0.18, ease: 'easeIn' } }} className="min-h-screen outline-none">
           <Suspense fallback={<Loading />}>{outlet}</Suspense>
         </motion.main>
       </AnimatePresence>

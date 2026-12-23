@@ -8,7 +8,7 @@ import { projectQuery } from './Art';
  * A trailer box for a title page. The picture comes from TMDB, and YouTube is only contacted once the
  * visitor presses play, in a privacy-enhanced player. Hidden on hosts without the TMDB function.
  */
-export function Trailer({ project: p }: { project: Project }) {
+export function Trailer({ project: p, bare }: { project: Project; bare?: boolean }) {
   const [configured, setConfigured] = useState<boolean | null>(null);
   useEffect(() => { let live = true; void artConfigured().then((ok) => live && setConfigured(ok)); return () => { live = false; }; }, []);
   const art = useArt(configured ? { ...projectQuery(p), trailer: true } : null);
@@ -22,7 +22,7 @@ export function Trailer({ project: p }: { project: Project }) {
   }, [open]);
 
   if (configured === false) return null;
-  const box = 'relative mt-3 block aspect-video w-full overflow-hidden rounded-lg border border-line bg-panel';
+  const box = `relative ${bare ? '' : 'mt-3'} block aspect-video w-full overflow-hidden rounded-lg border border-line bg-panel`;
   if (!art) return <div className={`${box} animate-pulse`} role="status" aria-label="Looking for the trailer" />;
   if (!art.trailer) return <div className={`${box} grid place-items-center p-3 text-center text-sm text-mute`}>{p.upcoming ? 'No trailer yet' : 'No trailer found'}</div>;
 
