@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Waypoints } from 'lucide-react';
 import { ordered, projectById } from '../data/projects';
@@ -9,50 +9,11 @@ import { useTitle } from '../lib/hooks';
 import { Backdrop, Portrait, Poster, Rating } from '../components/Art';
 import { CanonTag, RefLink, TrackButtons, buttonClass, fmtDate } from '../components/ui';
 import { sagaName } from './Timeline';
-import { Spoiler } from '../components/Spoiler';
 import { Trailer } from '../components/Trailer';
+import { Block, SectionBar } from '../components/Page';
 import NotFound from './NotFound';
 
 const toc = [['overview', 'Overview'], ['story', 'Story'], ['characters', 'Characters'], ['villains', 'Villains'], ['events', 'Events'], ['details', 'Details'], ['credits', 'Credits scenes'], ['connections', 'Connections'], ['remember', 'Remember']] as const;
-
-/** Which section is on screen, for the section bar. */
-function useActive(ids: string[]) {
-  const [active, setActive] = useState(ids[0]);
-  useEffect(() => {
-    let raf = 0;
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      let cur = ids[0];
-      for (const id of ids) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= innerHeight * 0.4) cur = id; }
-      setActive(cur);
-    }); };
-    on(); addEventListener('scroll', on, { passive: true });
-    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', on); };
-  }, [ids.join()]); // eslint-disable-line
-  return active;
-}
-
-function SectionBar({ items }: { items: (readonly [string, string])[] }) {
-  const active = useActive(items.map(([k]) => k));
-  // keep the current tab in view by scrolling the bar sideways only, never the page
-  useEffect(() => { const t = document.getElementById(`tab-${active}`), bar = t?.closest('ul'); if (t && bar) bar.scrollTo({ left: t.offsetLeft - bar.clientWidth / 2 + t.clientWidth / 2, behavior: 'smooth' }); }, [active]);
-  return (
-    <nav aria-label="On this page" className="glass sticky top-16 z-30 -mx-[clamp(1.1rem,3vw,2.5rem)] mb-4 border-b border-line px-[clamp(1.1rem,3vw,2.5rem)]">
-      <ul className="flex gap-1 overflow-x-auto py-2 scrollbar-none">
-        {items.map(([k, l]) => <li key={k}><a id={`tab-${k}`} href={`#${k}`} aria-current={active === k ? 'true' : undefined} className={`block whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition ${active === k ? 'bg-fg text-ink' : 'text-mute hover:bg-raised hover:text-fg'}`}>{l}</a></li>)}
-      </ul>
-    </nav>
-  );
-}
-
-function Block({ id, n, title, children, hide }: { id: string; n: number; title: string; children: ReactNode; hide?: boolean }) {
-  return (
-    <section id={id} className="scroll-mt-32 border-t border-line py-10 first:border-0">
-      <p aria-hidden className="font-display text-sm font-bold tracking-[0.2em] text-red-text">{String(n).padStart(2, '0')}</p>
-      <h2 className="mb-6 mt-1 text-3xl sm:text-4xl">{title}</h2>
-      {hide ? <Spoiler>{children}</Spoiler> : children}
-    </section>
-  );
-}
 
 function People({ map }: { map: Record<string, string> }) {
   return (

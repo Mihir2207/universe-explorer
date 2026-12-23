@@ -30,7 +30,7 @@ export function PageHead({ title, children, aside }: { title: string; children?:
 
 export function Section({ title, intro, children, id, action }: { title: string; intro?: ReactNode; children: ReactNode; id?: string; action?: ReactNode }) {
   return (
-    <section id={id} className="wrap py-12 sm:py-16">
+    <section id={id} className="wrap scroll-mt-28 py-12 sm:py-16">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <h2 className="text-4xl sm:text-5xl">{title}</h2>

@@ -11,6 +11,8 @@ import { Empty, PageHead, RefLink, RefRow, buttonClass } from '../components/ui'
 import type { Entity } from '../data/types';
 import NotFound from './NotFound';
 import { WhatsNext } from './WhatsNext';
+import { Hero } from '../components/Page';
+import { BattleworldField } from '../components/BattleworldField';
 
 function Start() {
   const [done, setDone] = useState<string | null>(null);
@@ -63,7 +65,10 @@ export default function Guide() {
   if (!s) return <NotFound />;
   return (
     <>
-      <PageHead title={s[1]}><p>{s[2]}</p></PageHead>
+      {section === 'next'
+        ? <Hero kicker="After Avengers: Doomsday" title={s[1]} art={<BattleworldField focus={{ x: 0.76, y: 0.45 }} />} tint="rgb(124 77 255/0.25)"><p>{s[2]}</p></Hero>
+        : <PageHead title={s[1]}><p>{s[2]}</p></PageHead>}
+      {section === 'next' && <div className="h-10" />}
       <div className="wrap"><nav aria-label="Guides" className="-mx-5 mb-12 flex gap-1 overflow-x-auto px-5 scrollbar-none">{Object.entries(sections).map(([k, [l]]) => <NavLink key={k} to={`/guide/${k}`} className={({ isActive }) => `min-h-11 shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium ${isActive ? 'border-red text-fg' : 'border-line text-mute hover:text-fg'}`}>{l}</NavLink>)}</nav>{s[3]()}</div>
     </>
   );

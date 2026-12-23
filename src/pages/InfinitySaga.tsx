@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { stones } from '../data/entities';
-import { PageHead, RefLink, Reveal, Section } from '../components/ui';
+import { RefLink, Reveal, Section, buttonClass } from '../components/ui';
+import { Hero, SectionBar } from '../components/Page';
+import { StoneOrbit } from '../components/StoneOrbit';
+import { projects } from '../data/projects';
 import { PhaseStrip } from '../components/PhaseStrip';
 import { useTitle } from '../lib/hooks';
 
@@ -51,17 +54,22 @@ export default function InfinitySaga() {
   useTitle('The Infinity Saga');
   return (
     <>
-      <PageHead title="The Infinity Saga"><p>2008 to 2019, 23 films. A group of people who barely trust each other face someone who wants to erase half of everything.</p></PageHead>
-      <Section title="Six stones" intro="Each controls one part of existence. They are older than the universe’s first stars, and they explain almost everything that happens between 2008 and 2019. Select one."><Stones /></Section>
-      <Section title="Three phases">
+      <Hero kicker="2008 – 2019 · Phases 1 to 3" title={<>The Infinity<br />Saga</>} art={<StoneOrbit focus={{ x: 0.74, y: 0.42 }} />}
+        stats={[[projects.filter((p) => p.saga === 'infinity').length, 'films'], [6, 'Infinity Stones'], [3, 'phases'], ['2019', 'the end, in Endgame']]}
+        actions={<><a href="#stones" className={buttonClass.primary}>Explore the stones</a><Link to="/title/iron-man" className={buttonClass.ghost}>Start with Iron Man</Link></>}>
+        <p>A group of people who barely trust each other face someone who wants to erase half of everything.</p>
+      </Hero>
+      <div className="mt-10"><SectionBar inWrap={false} items={[['stones', 'Six stones'], ['phases', 'Three phases'], ['questions', 'The big questions'], ['heist', 'The time heist']]} /></div>
+      <Section id="stones" title="Six stones" intro="Each controls one part of existence. They are older than the universe’s first stars, and they explain almost everything that happens between 2008 and 2019. Select one."><Stones /></Section>
+      <Section id="phases" title="Three phases">
         <PhaseStrip phase={1} title="Assembling" text="Separate heroes are introduced one by one and brought together when Loki attacks New York." />
         <PhaseStrip phase={2} title="Consequences" text="Trusted institutions turn out to be corrupt. The galaxy opens up. Tony tries to make the world safe, and nearly ends it." />
         <PhaseStrip phase={3} title="The reckoning" text="The Avengers split in two. New heroes arrive in time for a war they lose, and then a chance to win it back." />
       </Section>
-      <Section title="The big questions">
+      <Section id="questions" title="The big questions">
         <div className="grid gap-x-14 gap-y-12 md:grid-cols-2">{chapters.map((c) => <Reveal key={c.t}><h3 className="text-3xl">{c.t}</h3>{c.p.map((x) => <p key={x} className="mt-3 text-fg/85">{x}</p>)}<p className="mt-3 flex flex-wrap gap-4 text-sm">{c.see.map((s) => <RefLink key={s} id={s} />)}</p></Reveal>)}</div>
       </Section>
-      <Section title="The time heist, stop by stop" intro="The survivors cannot undo the Snap, so they borrow the stones from their own history."><Heist /></Section>
+      <Section id="heist" title="The time heist, stop by stop" intro="The survivors cannot undo the Snap, so they borrow the stones from their own history."><Heist /></Section>
       <div className="wrap"><Link to="/multiverse-saga" className="group block rounded-xl border border-line bg-panel p-8 transition hover:border-gold sm:p-10"><h2 className="text-4xl group-hover:text-gold-light">Next: the Multiverse Saga</h2><p className="mt-2 text-mute">What happens to the branch that nobody repaired.</p></Link></div>
     </>
   );
