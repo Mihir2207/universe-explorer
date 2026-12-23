@@ -41,7 +41,7 @@ export function Trailer({ project: p, bare }: { project: Project; bare?: boolean
         <div className="aspect-video w-full overflow-hidden rounded-xl border border-line bg-black">
           {open && <iframe src={`https://www.youtube-nocookie.com/embed/${art.trailer}?autoplay=1&rel=0&modestbranding=1`} title={`${p.title} trailer`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" className="size-full" />}
         </div>
-        <p className="mt-2 text-sm text-mute">Plays from YouTube. Trailer chosen from TMDB’s listing.</p>
+        <p className="mt-2 text-sm text-mute">{art.trailerBy ? <>From {art.trailerBy} on YouTube.</> : 'Plays from YouTube.'}</p>
       </dialog>
     </>
   );

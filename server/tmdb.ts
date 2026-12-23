@@ -3,7 +3,16 @@
  * The credential never reaches the browser. Only three fixed lookups are possible (plus, for a film or
  * series, its trailer), so this cannot be used as an open proxy to the rest of the TMDB API.
  */
-export interface ArtResult { configured: boolean; image?: string | null; backdrop?: string | null; rating?: number | null; tmdbUrl?: string | null; trailer?: string | null }
+export interface ArtResult { configured: boolean; image?: string | null; backdrop?: string | null; rating?: number | null; tmdbUrl?: string | null; trailer?: string | null; trailerBy?: string | null }
+/** Channels that publish the studios' own trailers, best first. Marvel's channel is where marvel.com's trailers come from. */
+const channels = [/^marvel( entertainment| studios)?$/i, /^sony pictures/i, /^20th century studios/i, /^disney\s*\+|^disney plus/i, /^netflix$/i];
+const rank = (author: string) => { const i = channels.findIndex((c) => c.test(author.trim())); return i < 0 ? channels.length : i; };
+async function uploader(key: string): Promise<string> {
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${key}`)}`, { signal: AbortSignal.timeout(4000) });
+    return r.ok ? (((await r.json()) as { author_name?: string }).author_name ?? '') : '';
+  } catch { return ''; }
+}
 interface Video { key?: string; site?: string; type?: string; official?: boolean; published_at?: string; iso_639_1?: string }
 
 interface Hit { id: number; title?: string; name?: string; poster_path?: string | null; backdrop_path?: string | null; profile_path?: string | null; vote_average?: number; vote_count?: number; popularity?: number }
@@ -38,7 +47,7 @@ export async function lookup(params: URLSearchParams, token: string | undefined)
     // Only accept an exact name match. A missing picture is better than a wrong one.
     const hit = results.find((r) => fold(r.title ?? r.name ?? '') === fold(q));
     const img = (path: string | null | undefined, size: string) => (path ? `https://image.tmdb.org/t/p/${size}${path}` : null);
-    let trailer: string | null | undefined;
+    let trailer: string | null | undefined, trailerBy: string | null | undefined;
     if (wantTrailer) {
       trailer = null;
       if (hit) {
@@ -49,9 +58,16 @@ export async function lookup(params: URLSearchParams, token: string | undefined)
         if (vr.ok) {
           const { results: videos = [] } = (await vr.json()) as { results?: Video[] };
           // An official YouTube trailer, the most recent one, since films usually end with their main trailer.
-          const pick = videos.filter((x) => x.site === 'YouTube' && x.type === 'Trailer' && /^[\w-]{11}$/.test(x.key ?? ''))
-            .sort((a, b) => Number(!!b.official) - Number(!!a.official) || (b.published_at ?? '').localeCompare(a.published_at ?? ''))[0];
-          trailer = pick?.key ?? null;
+          // Trailers first, then teasers; official ones first; newest first, since a film's main trailer usually comes last.
+          const list = videos.filter((x) => x.site === 'YouTube' && (x.type === 'Trailer' || x.type === 'Teaser') && /^[\w-]{11}$/.test(x.key ?? ''))
+            .sort((a, b) => Number(b.type === 'Trailer') - Number(a.type === 'Trailer') || Number(!!b.official) - Number(!!a.official) || (b.published_at ?? '').localeCompare(a.published_at ?? ''))
+            .slice(0, 8);
+          // Then prefer whichever comes from the studio's own channel, Marvel's above all.
+          const who = await Promise.all(list.map((x) => uploader(x.key!)));
+          const best = list.map((x, i) => ({ key: x.key!, by: who[i], i })).filter((x) => x.by)
+            .sort((a, b) => rank(a.by) - rank(b.by) || a.i - b.i)[0];
+          trailer = best?.key ?? list[0]?.key ?? null;
+          trailerBy = best?.by ?? null;
         }
       }
     }
@@ -63,7 +79,7 @@ export async function lookup(params: URLSearchParams, token: string | undefined)
         backdrop: img(hit?.backdrop_path, 'w1280'),
         rating: hit?.vote_count ? Math.round((hit.vote_average ?? 0) * 10) / 10 : null,
         tmdbUrl: hit ? `https://www.themoviedb.org/${kind}/${hit.id}` : null,
-        ...(wantTrailer ? { trailer } : {}),
+        ...(wantTrailer ? { trailer, trailerBy } : {}),
       },
     };
   } catch {

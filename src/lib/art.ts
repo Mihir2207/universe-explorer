@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ArtResult } from '../../server/tmdb';
 
-type Art = Pick<ArtResult, 'image' | 'backdrop' | 'rating' | 'tmdbUrl' | 'trailer'>;
+type Art = Pick<ArtResult, 'image' | 'backdrop' | 'rating' | 'tmdbUrl' | 'trailer' | 'trailerBy'>;
 const cache = new Map<string, Promise<Art | null>>();
 let status: Promise<boolean> | undefined;
 
