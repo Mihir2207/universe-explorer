@@ -34,7 +34,7 @@ export const legacy: Project[] = [
   prev: { 'daredevil-netflix': 'Shares a neighborhood and Claire Temple.' }, legacy: 'Jessica returns in Born Again season two with a daughter.', remember: ['She and Luke Cage have a history.']
 },
 {
-  id: 'luke-cage', title: 'Luke Cage', type: 'series', release: '2016-09-30', phase: null, saga: 'legacy', setting: '2015–2018', chrono: 66, looseDate: true, canon: 'core', canonNote: netflix, lookup: { title: "Marvel's Luke Cage", year: 2016 },
+  id: 'luke-cage', title: 'Luke Cage', type: 'series', release: '2016-09-30', phase: null, saga: 'legacy', setting: '2015–2018', chrono: 66, looseDate: true, canon: 'core', canonNote: netflix, lookup: { title: "Marvel's Luke Cage", year: 2016 }, trailer: { id: 'ORa4hPhGrpo', by: 'Marvel UK' },
   synopsis: 'A bulletproof man tries to keep a low profile in Harlem.', overview: 'Two seasons rooted in Harlem’s music, history and politics.',
   story: ['Luke, framed and experimented on in prison, opposes the gangster Cottonmouth and politician Mariah Dillard.', 'He faces a half-brother, Diamondback, and later Bushmaster, who has a claim against Mariah’s family.', 'He ends up running the club and making the compromises he once condemned.'],
   cast: { 'luke-cage': 'Protects a neighborhood that does not always want him to.', 'Misty Knight': 'A detective who follows the rules until they fail.' }, villains: { 'Mariah Dillard': 'Respectability and control.', 'Cottonmouth': 'The life he was never allowed to leave.' }, events: ['Luke goes public'], growth: 'Luke moves from fugitive to uneasy king.', references: 'A hoodie with bullet holes is a deliberate image.', eggs: ['Episode titles come from songs by one hip-hop duo.'], credits: ['None.'],

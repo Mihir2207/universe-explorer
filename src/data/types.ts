@@ -13,6 +13,8 @@ export interface Project {
   upcoming?: boolean;
   /** Recently released: the story, events and credits are hidden until the visitor asks. */
   spoilers?: boolean;
+  /** A trailer picked by hand from an official channel, for titles where TMDB lists none. YouTube id and channel name. */
+  trailer?: { id: string; by: string };
   phase: number | null; // null = produced outside the numbered phases
   saga: Saga;
   /** Human-readable in-universe date. */

@@ -5,7 +5,7 @@
  */
 export interface ArtResult { configured: boolean; image?: string | null; backdrop?: string | null; rating?: number | null; tmdbUrl?: string | null; trailer?: string | null; trailerBy?: string | null }
 /** Channels that publish the studios' own trailers, best first. Marvel's channel is where marvel.com's trailers come from. */
-const channels = [/^marvel( entertainment| studios)?$/i, /^sony pictures/i, /^20th century studios/i, /^disney\s*\+|^disney plus/i, /^netflix$/i];
+const channels = [/^marvel( entertainment| studios| uk)?$/i, /^sony pictures/i, /^20th century studios/i, /^disney\s*\+|^disney plus/i, /^netflix$/i];
 const rank = (author: string) => { const i = channels.findIndex((c) => c.test(author.trim())); return i < 0 ? channels.length : i; };
 async function uploader(key: string): Promise<string> {
   try {

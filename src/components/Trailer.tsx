@@ -11,7 +11,9 @@ import { projectQuery } from './Art';
 export function Trailer({ project: p, bare }: { project: Project; bare?: boolean }) {
   const [configured, setConfigured] = useState<boolean | null>(null);
   useEffect(() => { let live = true; void artConfigured().then((ok) => live && setConfigured(ok)); return () => { live = false; }; }, []);
-  const art = useArt(configured ? { ...projectQuery(p), trailer: true } : null);
+  const found = useArt(configured ? { ...projectQuery(p), trailer: !p.trailer } : null);
+  // a hand-picked official trailer wins over the lookup
+  const art = found && p.trailer ? { ...found, trailer: p.trailer.id, trailerBy: p.trailer.by } : found;
   const dialog = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false);
 
   useEffect(() => {
